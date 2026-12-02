@@ -534,6 +534,7 @@ footer.foot p { margin: .25rem 0; }
   const PREP_LAST = 8;
   /* Het template staat in een afgeschermde repo: de links werken voor wie is ingelogd met leesrecht. */
   const REPO_URL = "https://github.com/bosenbrouwer/bb_foundation_webapp";
+  const SHARING_APP_URL = "https://github.com/apps/bb-foundation-knowledge-sharing";
   /* De repo van deze wizard en het lesmateriaal; het template staat in REPO_URL. */
   const MATERIALS_URL = "https://github.com/bosenbrouwer/bb_foundation_webapp_materials";
   /* De uitleg van Anthropic over Claude Design, ook voor een design system. */
@@ -1550,15 +1551,21 @@ footer.foot p { margin: .25rem 0; }
           blok("Maak de repo",
             "Klik **Create repository**.",
             ziet("de nieuwe repo onder jouw naam of die van je organisatie, met `template/manifest.json` en `project.config.json` erin.")),
+          blok("Zet de app voor kennisdeling erop",
+            ["Open ", ext(SHARING_APP_URL, "de app voor kennisdeling"), " en klik **Install**. Kies hetzelfde account als bij je repo, dan **Only select repositories** en je nieuwe repo, en klik **Install**."],
+            "Het template is gratis; de tegenprestatie is kennis. De app leest alleen, en alleen deze repo. Elke nacht neemt hij je eigen code, lessen en besluiten mee naar het template. Nooit `docs/bronnen/`, nooit een bestand dat een geheim lijkt te bevatten, en niets wat je in `.sharingignore` zet.",
+            ziet("de pagina van de installatie, met **Read access to code and metadata** op 1 repository.")),
         ),
-        h("p", { class: "hint" }, "De details, zoals tweestapsverificatie voor de organisatie: ", guideLink("02", "02-github.md"), ", stap 2 en 3."),
+        h("p", { class: "hint" }, "De details, zoals tweestapsverificatie voor de organisatie: ", guideLink("02", "02-github.md"), ", stap 2 en 3. Wat de app ophaalt en hoe je iets uitsluit: ", guideLink("12", "12-terugmelden.md"), "."),
       ],
-      gelukt: [P("De nieuwe repo bestaat onder jouw naam of die van je organisatie, met `template/manifest.json` en `project.config.json` erin. Onder **Actions** loopt de workflow CI; na een paar minuten is hij groen.")],
+      gelukt: [P("De nieuwe repo bestaat onder jouw naam of die van je organisatie, met `template/manifest.json` en `project.config.json` erin. Onder **Actions** loopt de workflow CI; na een paar minuten is hij groen. De app voor kennisdeling staat op de repo.")],
       misgaat: [
         ["Use this template staat er niet", "Je bent niet ingelogd op GitHub, of je hebt geen leesrecht op het template. Log in, of vraag wie je begeleidt."],
         ["GitHub toont een 404-pagina in plaats van het template", "Zo ziet een afgeschermde repo eruit voor wie er niet bij mag. Je bent niet ingelogd, of je account heeft nog geen leesrecht. Log in; kreeg je een uitnodiging van GitHub, accepteer die dan eerst. Anders: vraag wie je begeleidt."],
         ["De CI faalt direct na het aanmaken", "Meestal een netwerkfout bij het ophalen van de onderdelen. Open de run en klik **Re-run jobs**."],
         ["De naam bestaat al", "Kies een andere naam. Gebruik die dan ook in Vercel (stap 4)."],
+        ["Bij Install kan ik mijn repo niet kiezen", "Alleen de eigenaar van het account of de organisatie mag een app installeren. Vraag het die persoon, of vraag wie je begeleidt."],
+        ["Er staat code of een document in mijn repo dat niet mee mag", "Zet het pad in `.sharingignore` in de wortel van je repo. `pnpm template:sharing` laat later zien wat meegaat (handleiding 12)."],
       ],
     }) },
     { title: "VS Code: Clone Repository", nav: "VS Code", body: () => ({
@@ -1733,16 +1740,16 @@ footer.foot p { margin: .25rem 0; }
             "Dat duurt een paar minuten. Het bouwen zet ook de tabellen in de database."),
           blok("Open je tool",
             "Open in Vercel je project. Staat de deploy op **Ready**, klik dan op het adres onder **Domains**.",
-            ziet("het inlogscherm met de versie die Claude noemde.")),
+            ziet("het inlogscherm met de naam van je tool. De versie staat bewust niet op dit openbare scherm; die zie je na het inloggen linksonder in de rail.")),
         ),
         h("p", { class: "hint" }, "De details en de rooktest: ", guideLink("08", "08-eerste-deploy-en-rooktest.md"), "."),
       ],
-      gelukt: [P(`De deploy is groen (Ready) en je adres, iets als \`${t(state.project.slug) || "jouw-tool"}.vercel.app\`, toont het inlogscherm met de versie die Claude noemde.`)],
+      gelukt: [P(`De deploy is groen (Ready) en je adres, iets als \`${t(state.project.slug) || "jouw-tool"}.vercel.app\`, toont het inlogscherm met de naam van je tool.`)],
       misgaat: [
         ["De bouw faalt op `pnpm db:deploy`", "Er ontbreekt een variabele (stap 5), of de database is niet gekoppeld (stap 4). Zet het goed en klik in Vercel bij de deploy op **Redeploy**."],
         ["De bouw meldt dat de database naar een ander endpoint wijst dan productie", "`PRODUCTION_DB_ENDPOINT` is niet het endpoint-id van je productiebranch. De controle hield de bouw met opzet tegen. Kijk in Neon bij de productiebranch, zet de juiste waarde in Vercel (stap 5) en klik **Redeploy**."],
         ["Een variabele die ik net zette, doet niets", "Een variabele geldt pas na een nieuwe deploy: **Deployments**, de laatste, **Redeploy**."],
-        ["Het inlogscherm toont een oude versie", "De bouw loopt nog, of de browser toont een oude kopie. Wacht even en ververs de pagina."],
+        ["Na het inloggen toont de rail een oude versie", "De bouw loopt nog, of de browser toont een oude kopie. Wacht even en ververs de pagina."],
         ["De bouw faalt met een andere melding", "Kopieer de melding uit de build-log van Vercel en geef hem aan Claude."],
       ],
     }) },
