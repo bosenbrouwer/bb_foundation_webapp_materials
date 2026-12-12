@@ -16,7 +16,9 @@ Er zijn twee versies:
 
 ## Windows
 
-1. Open **PowerShell**: druk op de Windows-toets, typ `PowerShell` en druk op Enter.
+1. Open de terminal van **VS Code**: menu Terminal, New Terminal. Dat is dezelfde terminal als in de
+   rest van de wizard. Zonder VS Code kan het ook in **PowerShell**: druk op de Windows-toets, typ
+   `PowerShell` en druk op Enter.
 2. Plak deze drie regels, één voor één, en druk na elke regel op Enter:
 
    ```powershell
@@ -36,7 +38,8 @@ het commando: `-Werkmap D:\Code`.
 
 ## Mac
 
-1. Open **Terminal**: druk Cmd+Spatie, typ `Terminal` en druk op Enter.
+1. Open de terminal van **VS Code**: menu Terminal, New Terminal. Zonder VS Code kan het ook in de
+   app **Terminal**: druk Cmd+Spatie, typ `Terminal` en druk op Enter.
 2. Plak deze drie regels, één voor één, en druk na elke regel op Enter:
 
    ```bash
