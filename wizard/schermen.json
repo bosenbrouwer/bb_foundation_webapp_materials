@@ -113,7 +113,7 @@
       "klikpad": [
         "Open de repo van het template op GitHub, via de link in deze stap, en log in: de repo is afgeschermd.",
         "Klik rechtsboven op de groene knop Use this template, dan Create a new repository.",
-        "Kies bij Owner je eigen account en geef de repo de naam van je tool.",
+        "Kies bij Owner je organisatie, of je eigen account als er geen organisatie is, en geef de repo de technische naam uit deel B.",
         "Zet hem op Private.",
         "Klik Create repository."
       ]
@@ -158,7 +158,7 @@
       "kaders": [],
       "klikpad": [
         "Klik links op het icoon met de vertakking: Source Control.",
-        "Typ bovenaan een korte boodschap, bijvoorbeeld docs: projectplan uit de wizard.",
+        "Typ bovenaan in het tekstveld de boodschap die deze stap noemt.",
         "Klik Commit. Vraagt VS Code of alle wijzigingen mee moeten: klik Yes.",
         "Klik Sync Changes."
       ]

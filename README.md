@@ -190,11 +190,30 @@ deelnemer op template 1.12.0 of hoger staat; de stap noemt dat onder "Als het mi
   en wat Claude Code doet als je iets typt. Dat komt uit de feedback van dag 1 (issue 1 in de repo
   van het template). De rooktest bewaakt dat elke stap het kader heeft.
 
+## Code draaien: waar, hoe en waarom
+
+De wizard van dag 1 is geschreven voor leken. Een opdracht op de verkeerde plek is de meest gemaakte
+fout, dus elke opdracht om te plakken is een opdrachtblok (`opdracht()` in `wizard/index.html`):
+
+- erboven de **plek**: het Claude-paneel, de terminal van VS Code, de chat van je design system, een
+  bestand, het veld voor de commitboodschap of de naam van een branch (`PLEKKEN`);
+- ernaast een knop **Kopieer**, en eronder waar nodig **Waar** (in welke map) en **Waarom zo**;
+- een uitklapper met hoe die plek werkt: plakken, wachten tot de terminal klaar is, kopiëren uit de
+  terminal zonder af te breken, en dat er nooit een geheim in het Claude-paneel gaat.
+
+Elke terminalopdracht staat in een eigen blok: één opdracht tegelijk. Het controlescript (deel A,
+stap 5) draait ook in de terminal van VS Code, zodat er één plek is om opdrachten te typen. De
+opdrachten met je naam of adres (deel A, stap 3 en deel C, stap 7) vult de wizard zelf in terwijl je
+typt; tekens die een opdracht breken (`"`, `` ` ``, `$`, `\`) laat hij weg. Het welkom en het begin
+van deel C noemen de drie plekken waar je typt en hebben een woordenlijst. De rooktest bewaakt dat
+elke opdracht een plek, een knop en de uitleg heeft.
+
 ## Privacy
 
 Niets verlaat de browser. De antwoorden van dag 1 staan in `localStorage` onder
 `foundation-wizard:v1`, de vinkjes en het open deel onder `foundation-wizard-delen:v1`, die van dag 2
-onder `foundation-workshop2:v2`. Wie de oude voorbereidingspagina gebruikte
+onder `foundation-workshop2:v2`. Je naam en adres voor de opdrachten van dag 1 staan bij de
+antwoorden van dag 1 en komen niet in de startprompt of de bestanden. Wie de oude voorbereidingspagina gebruikte
 (`foundation-voorbereiding:v1`), houdt zijn vinkjes en zijn halve pagina. Werkt de opslag niet (een
 privévenster), dan werkt de wizard gewoon, alleen zonder geheugen. Zet geen wachtwoorden of andere
 geheimen in de wizard. Wie op de site inlogt, blijft ingelogd via `foundation-wizard-toegang:v1` (de

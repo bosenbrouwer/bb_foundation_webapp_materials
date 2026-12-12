@@ -225,6 +225,16 @@ dl.trouble dd { margin: .125rem 0 0; padding-left: .75rem; border-left: 3px soli
 .voorbeeld { margin: .5rem 0; }
 .voorbeeld figcaption { font-size: .75rem; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); margin-bottom: .125rem; }
 .voorbeeld pre { margin: 0; }
+/* Een opdracht om te plakken: de plek erboven, een knop Kopieer ernaast, en hoe die plek werkt. */
+.opdracht-code { display: flex; align-items: flex-start; gap: .5rem; }
+.opdracht-code pre { flex: 1; min-width: 0; }
+.opdracht-code button { flex: none; }
+.voorbeeld .copy-status { display: block; font-size: .875rem; }
+.voorbeeld .waar { margin: .375rem 0 0; }
+.voorbeeld details { margin: .25rem 0 0; }
+.voorbeeld details ul { margin: .25rem 0 0; }
+dl.woorden dt { font-weight: 600; margin-top: .5rem; }
+dl.woorden dd { margin: 0; }
 .ziet { border-left: 3px solid var(--lime); padding-left: .625rem; }
 .ziet strong { font-family: var(--font-display); }
 .services { display: grid; gap: .75rem; }
@@ -391,7 +401,7 @@ footer.foot p { margin: .25rem 0; }
       "klikpad": [
         "Open de repo van het template op GitHub, via de link in deze stap, en log in: de repo is afgeschermd.",
         "Klik rechtsboven op de groene knop Use this template, dan Create a new repository.",
-        "Kies bij Owner je eigen account en geef de repo de naam van je tool.",
+        "Kies bij Owner je organisatie, of je eigen account als er geen organisatie is, en geef de repo de technische naam uit deel B.",
         "Zet hem op Private.",
         "Klik Create repository."
       ]
@@ -436,7 +446,7 @@ footer.foot p { margin: .25rem 0; }
       "kaders": [],
       "klikpad": [
         "Klik links op het icoon met de vertakking: Source Control.",
-        "Typ bovenaan een korte boodschap, bijvoorbeeld docs: projectplan uit de wizard.",
+        "Typ bovenaan in het tekstveld de boodschap die deze stap noemt.",
         "Klik Commit. Vraagt VS Code of alle wijzigingen mee moeten: klik Yes.",
         "Klik Sync Changes."
       ]
@@ -675,6 +685,8 @@ footer.foot p { margin: .25rem 0; }
       budget: { total: "", split: { github: "", vercel: "", neon: "", m365: "", azure: "", mail: "" } },
       brand: { shortName: "", shortEdited: false, colours: { ...DEFAULT_COLOURS }, darkMode: "auto", radius: "sharp", logoKind: "wordmark", logoSvg: "", logoName: "", designSystem: "" },
       phases: [blankPhase()],
+      /* Je naam en adres, alleen voor de opdrachten in deel A, stap 3 en deel C, stap 7. Niet in de uitvoer. */
+      me: { name: "", email: "" },
     };
   }
   /* Neemt van een bewaarde toestand alleen over wat dezelfde vorm heeft als een verse. */
@@ -1231,6 +1243,131 @@ footer.foot p { margin: .25rem 0; }
   const trouble =(pairs) => h("dl", { class: "trouble" }, pairs.flatMap(([question, answer]) => [h("dt", {}, rich(question)), h("dd", {}, Array.isArray(answer) ? answer.flatMap((part) => (typeof part === "string" ? rich(part) : [part])) : rich(answer))]));
   const slugOrHint = () => t(state.project.slug) || "de technische naam uit deel B";
 
+  /*
+   * Waar je iets typt. Een deelnemer typt op een paar verschillende plekken, en een opdracht op de
+   * verkeerde plek is de meest gemaakte fout. Elk opdrachtblok noemt daarom de plek, heeft een knop
+   * Kopieer, en een uitklapper met hoe die plek werkt.
+   */
+  const PLEKKEN = {
+    claude: { label: "Plak in het Claude-paneel", hoe: "Hoe werkt het Claude-paneel?", regels: [
+      "Het Claude-paneel zit in VS Code: klik rechtsboven op het oranje sterretje. Onderaan het paneel staat een invoerveld.",
+      "Klik in het invoerveld, plak met Ctrl+V (Cmd+V op een Mac) en druk op Enter.",
+      "Hier schrijf je in gewone taal. Claude vraagt toestemming voordat het iets uitvoert of een bestand schrijft: lees wat er staat en klik **Yes**. Twijfel je, klik dan **No** en vraag het na.",
+      "Nooit in het Claude-paneel: een wachtwoord, een sleutel of een verbindingsstring.",
+    ] },
+    terminal: { label: "In de terminal van VS Code", hoe: "Hoe werkt de terminal?", regels: [
+      "Open in VS Code het menu **Terminal** en kies **New Terminal**. Onderin verschijnt een vlak met een regel die eindigt op `>` (Windows) of `%` (Mac). Die regel noemt ook de map waarin de terminal staat.",
+      "Klik in dat vlak, plak met Ctrl+V (Cmd+V op een Mac) of met de rechtermuisknop, en druk op Enter.",
+      "Eén opdracht tegelijk. Wacht tot de regel met de map terugkomt: dan is de opdracht klaar.",
+      "De terminal kent alleen precies deze opdrachten, geen gewone taal. Een rode melding? Kopieer hem en geef hem aan Claude in het Claude-paneel.",
+      "Iets kopiëren uit de terminal: selecteer het met de muis en kies met de rechtermuisknop **Copy** (of Cmd+C op een Mac). Ctrl+C zonder selectie kopieert niets, maar breekt een opdracht af.",
+    ] },
+    chat: { label: "Plak in de chat van je design system", hoe: "Waar is de chat van je design system?", regels: [
+      "Dit is Claude in je browser, op claude.ai, en niet het Claude-paneel in VS Code.",
+      "Open je design system; de chat staat ernaast. Plak met Ctrl+V (Cmd+V op een Mac) en druk op Enter.",
+    ] },
+    bestand: { label: "In het bestand", hoe: "Hoe werk je in een bestand?", regels: [
+      "Het bestand staat open in VS Code. Plak de regels erin.",
+      "Vervang alles tussen `<` en `>`, inclusief die twee tekens. Geen spaties rond het `=`-teken en geen aanhalingstekens.",
+      "Sla op met Ctrl+S (Cmd+S op een Mac). Een bolletje naast de naam van het bestand bovenin betekent: nog niet opgeslagen.",
+    ] },
+    boodschap: { label: "De boodschap, bijvoorbeeld", hoe: "Waar typ je de boodschap?", regels: [
+      "Klik links op het icoon met de vertakking: **Source Control**. Bovenaan staat een tekstveld; daarin typ of plak je de boodschap.",
+      "De boodschap zegt in een paar woorden wat je vastlegt. Git bewaart hem bij deze versie van je werk.",
+    ] },
+    branch: { label: "De naam van de branch", hoe: "Waar typ je de naam?", regels: [
+      "Klik linksonder in VS Code op de naam van de branch waarop je staat. Bovenin opent een lijst: kies **Create new branch...**, plak de naam en druk op Enter.",
+    ] },
+  };
+  /* Opdrachten die de wizard zelf invult, met je naam of adres: die werken we bij terwijl je typt. */
+  const liveBlocks = new Set();
+  function refreshLive() {
+    for (const entry of liveBlocks) {
+      if (entry.code.isConnected) entry.code.textContent = entry.text();
+      else liveBlocks.delete(entry);
+    }
+  }
+  /* Een opdracht: plek (een sleutel uit PLEKKEN), tekst (of een functie), en eventueel label, waar en waarom. */
+  function opdracht(o) {
+    const plek = PLEKKEN[o.plek];
+    const text = typeof o.tekst === "function" ? o.tekst : () => o.tekst;
+    const code = h("code", {}, text());
+    if (typeof o.tekst === "function") liveBlocks.add({ code, text });
+    const status = h("span", { class: "copy-status", role: "status" });
+    const button = h("button", { type: "button" }, "Kopieer");
+    button.addEventListener("click", () => copyText(code.textContent, code, button, status));
+    return h("figure", { class: "voorbeeld opdracht", "data-plek": o.plek },
+      h("figcaption", {}, o.label || plek.label),
+      h("div", { class: "opdracht-code" }, h("pre", {}, code), button),
+      status,
+      o.waar ? h("p", { class: "waar" }, h("strong", {}, "Waar: "), ...rich(o.waar)) : null,
+      o.waarom ? h("p", { class: "waar" }, h("strong", {}, "Waarom zo: "), ...rich(o.waarom)) : null,
+      plek ? h("details", {}, h("summary", {}, plek.hoe), h("ul", {}, plek.regels.map((regel) => h("li", {}, rich(regel))))) : null);
+  }
+  async function copyText(text, code, button, status) {
+    let ok = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; }
+    } catch { ok = false; }
+    if (!ok) {
+      const range = document.createRange();
+      range.selectNodeContents(code);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      try { ok = document.execCommand("copy"); } catch { ok = false; }
+    }
+    status.classList.toggle("bad", !ok);
+    if (ok) {
+      button.textContent = "Gekopieerd";
+      status.textContent = "Gekopieerd. Plak het op de plek die erboven staat.";
+      window.setTimeout(() => { button.textContent = "Kopieer"; status.textContent = ""; }, 4000);
+    } else {
+      status.textContent = "Kopiëren mocht niet in deze browser. De tekst staat geselecteerd: kopieer hem met Ctrl+C, of Cmd+C op een Mac.";
+    }
+  }
+  /* Je naam en adres, voor de opdrachten die ze nodig hebben. Tekens die een opdracht breken, laten we weg. */
+  const meName = () => t(state.me.name).replace(/["`$\\]/g, "") || "Voornaam Achternaam";
+  const meMail = () => t(state.me.email).replace(/[\s"`$\\]/g, "") || "naam@organisatie.nl";
+  const siteUrl = () => `https://${t(state.project.slug) || "mijn-tool"}.vercel.app`;
+  const meFields = (prefix, mailHint) => [
+    field({ id: `${prefix}-name`, label: "Je naam", obj: state.me, key: "name", autocomplete: "name", example: "Anna de Vries", input: refreshLive }),
+    field({ id: `${prefix}-email`, label: "Je e-mailadres", obj: state.me, key: "email", autocomplete: "email", inputmode: "email", code: true, hint: mailHint, input: refreshLive }),
+  ];
+  /* De woorden die een deelnemer tegenkomt, in gewone taal: op het welkom en aan het begin van deel C. */
+  function woordenlijst() {
+    const woorden = [
+      ["Repo", "De map van je project op GitHub, met alle versies van je code. Voluit: repository."],
+      ["Template", "Het startpunt voor je tool, met inloggen, beheer en handleidingen erin. Je maakt er een eigen kopie van."],
+      ["Terminal", "Een venster in VS Code waarin je opdrachten typt in plaats van klikt."],
+      ["Claude Code", "Claude in VS Code. Leest en schrijft bestanden en voert opdrachten uit, steeds na jouw toestemming."],
+      ["Commit", "Een versie van je werk vastleggen, met een korte boodschap erbij."],
+      ["Sync", "Je vastgelegde versies naar GitHub sturen, en ophalen wat daar nieuw is."],
+      ["Branch", "Een aparte lijn van je project, om iets te maken zonder je live tool te raken. `main` is de hoofdlijn."],
+      ["Pull request", "Het verzoek om een branch bij `main` te voegen. Je ziet wat er verandert en of de controles groen zijn."],
+      ["CI", "De controles die GitHub bij elke wijziging draait. Groen is goed; rood betekent: niet samenvoegen."],
+      ["Deploy", "Je tool online zetten. Vercel doet dat vanzelf na elke wijziging op `main`."],
+      ["Database", "Waar de gegevens van je tool staan. Bij jou is dat Neon."],
+      ["Variabele", "Een instelling van je tool die niet in de code staat, zoals een geheim. Je zet hem in Vercel."],
+      ["Preview", "Een testversie van je tool op een eigen adres, met een eigen database zonder echte gegevens."],
+      ["Migratie", "Een wijziging aan de opbouw van de database, zoals een nieuwe tabel."],
+      ["Rail", "De balk links in je tool, met je naam, je rol en het menu."],
+    ];
+    return h("details", {}, h("summary", {}, "Woorden die je tegenkomt"),
+      h("dl", { class: "woorden" }, woorden.flatMap(([woord, betekenis]) => [h("dt", {}, woord), h("dd", {}, rich(betekenis))])));
+  }
+  /* De plekken waar je typt, één keer op een rij. */
+  function plekkenUitleg() {
+    return [
+      H3("Waar je typt"),
+      P("Je typt op drie plekken. Boven elke opdracht in de wizard staat op welke, met een knop **Kopieer** en een uitklapper met hoe die plek werkt."),
+      UL("**Het Claude-paneel** in VS Code, achter het oranje sterretje: hier schrijf je in gewone taal wat Claude moet doen.",
+        "**De terminal** onderin VS Code: hier plak je precies de opdracht uit de wizard, één tegelijk, en druk je op Enter.",
+        "**Je browser**: GitHub, Vercel, Neon en claude.ai. Daar klik je, en de wizard zegt waar."),
+      P("Een wachtwoord, een sleutel of een verbindingsstring gaat nooit in het Claude-paneel. Die zet je zelf, op de plek die de stap noemt."),
+    ];
+  }
+
   /* Een schermafbeelding met de kaders als HTML erbovenop, of een rustig kader als het plaatje er nog niet is. */
   function shot(id) {
     const screen = SCREENS.get(id);
@@ -1367,7 +1504,8 @@ footer.foot p { margin: .25rem 0; }
             shot("claude-code-installeren")),
           blok("pnpm, via Claude",
             "Dit heeft geen installatieprogramma. Laat Claude het doen: plak dit bericht in het Claude-paneel en druk op Enter.",
-            voorbeeld("plak in het Claude-paneel", "Controleer of Git en Node.js versie 24 op deze laptop werken. Installeer daarna pnpm als dat er nog niet op staat. Laat tot slot een overzicht zien met de versies van Git, Node.js en pnpm. Leg in gewone taal uit wat je doet."),
+            opdracht({ plek: "claude", tekst: "Controleer of Git en Node.js versie 24 op deze laptop werken. Installeer daarna pnpm als dat er nog niet op staat. Laat tot slot een overzicht zien met de versies van Git, Node.js en pnpm. Leg in gewone taal uit wat je doet.",
+              waarom: "Dit is de eerste keer dat je met Claude Code werkt. Je ziet hoe het toestemming vraagt voordat het iets uitvoert." }),
             "Claude vraagt toestemming voordat het iets uitvoert. Lees kort wat er staat en klik Yes.",
             ziet("een overzicht met een versienummer bij Git, bij Node.js (beginnend met 24) en bij pnpm.")),
         ),
@@ -1388,16 +1526,21 @@ footer.foot p { margin: .25rem 0; }
       doen: [
         blokken(
           blok("Open de terminal",
-            "Open in VS Code het menu Terminal en kies New Terminal."),
+            "Open in VS Code het menu **Terminal** en kies **New Terminal**. Onderin verschijnt de terminal: een vlak waarin je opdrachten typt in plaats van klikt.",
+            "Hoe je erin plakt en hoe je ziet dat een opdracht klaar is, staat bij elke opdracht onder **Hoe werkt de terminal?**"),
           blok("Je naam en adres",
-            "Plak deze twee regels, elk gevolgd door Enter. Vul je eigen naam in en hetzelfde e-mailadres als bij je GitHub-account.",
-            voorbeeld("in de terminal", "git config --global user.name \"Voornaam Achternaam\"\ngit config --global user.email \"naam@organisatie.nl\"")),
+            "Vul je naam in en hetzelfde e-mailadres als bij je GitHub-account. De wizard zet ze in de twee opdrachten eronder.",
+            ...meFields("a3", "Hetzelfde adres als bij je GitHub-account."),
+            opdracht({ plek: "terminal", tekst: () => `git config --global user.name "${meName()}"`,
+              waar: "De map maakt niet uit: deze instelling geldt voor je hele laptop." }),
+            opdracht({ plek: "terminal", tekst: () => `git config --global user.email "${meMail()}"` }),
+            "Plak ze één voor één en druk na elke opdracht op Enter. De terminal zegt niets terug; dat is goed."),
           blok("Op Windows: lange paden",
-            "Plak er nog een regel achter, zodat Git overweg kan met de diepe mappen van een project.",
-            voorbeeld("in de terminal, alleen op Windows", "git config --global core.longpaths true")),
+            "Nog één opdracht, zodat Git overweg kan met de diepe mappen van een project.",
+            opdracht({ plek: "terminal", label: "In de terminal van VS Code, alleen op Windows", tekst: "git config --global core.longpaths true" })),
         ),
         P("Liever niet zelf typen? Vraag het Claude. Claude vraagt dan naar je naam en adres."),
-        voorbeeld("vraag het Claude", "Stel git in met mijn naam en e-mailadres, en laat daarna zien wat er staat."),
+        opdracht({ plek: "claude", tekst: "Stel git in met mijn naam en e-mailadres, en laat daarna zien wat er staat." }),
       ],
       waarom: "Elke wijziging die je vastlegt, draagt je naam en adres. Zonder die twee weigert VS Code de knop Commit met een foutmelding, en op de dag zelf kost het zoeken daarnaar onnodig tijd. Hetzelfde adres als op GitHub, zodat GitHub je wijzigingen aan jou koppelt.",
       gelukt: [P("Plak `git config --global user.name` en daarna `git config --global user.email`. De terminal toont je naam en je adres. Op Windows toont `git config --global core.longpaths` het woord `true`.")],
@@ -1438,11 +1581,16 @@ footer.foot p { margin: .25rem 0; }
             ["**macOS:** ", h("a", { href: "controle-laptop.sh", download: true }, "controle-laptop.sh")],
             ["Hoe je het start en wat elke regel betekent, staat in ", ext(`${MATERIALS_URL}/blob/main/wizard/controle-laptop.md`, "de uitleg bij het controlescript"), "."]),
           blok("Start het op Windows",
-            "In kort: open **PowerShell**, ga naar de map met de download en start het script.",
-            voorbeeld("in PowerShell", "cd $HOME\\Downloads\npowershell -ExecutionPolicy Bypass -File .\\controle-laptop.ps1")),
+            "Open in VS Code het menu **Terminal**, **New Terminal**, en plak deze twee opdrachten, één voor één, elk gevolgd door Enter.",
+            opdracht({ plek: "terminal", tekst: "cd $HOME\\Downloads",
+              waar: "De map maakt niet uit: deze eerste opdracht gaat naar je map Downloads, waar het script staat. Daarna eindigt de regel in de terminal op `Downloads>`." }),
+            opdracht({ plek: "terminal", tekst: "powershell -ExecutionPolicy Bypass -File .\\controle-laptop.ps1",
+              waarom: "Windows weigert standaard een script van internet. Zo sta je dit ene script één keer toe; je instellingen blijven zoals ze waren." })),
           blok("Start het op een Mac",
-            "Open **Terminal** en typ deze twee regels.",
-            voorbeeld("in Terminal", "cd ~/Downloads\nbash controle-laptop.sh")),
+            "Open in VS Code het menu **Terminal**, **New Terminal**, en plak deze twee opdrachten, één voor één, elk gevolgd door Enter.",
+            opdracht({ plek: "terminal", tekst: "cd ~/Downloads",
+              waar: "De map maakt niet uit: deze eerste opdracht gaat naar je map Downloads, waar het script staat." }),
+            opdracht({ plek: "terminal", tekst: "bash controle-laptop.sh" })),
           blok("Lees de uitkomst",
             ziet("elk onderdeel op `[OK]`, en de laatste regel zegt **Alles in orde**.")),
         ),
@@ -1478,7 +1626,7 @@ footer.foot p { margin: .25rem 0; }
         blokken(
           blok("Maak een design system",
             ["Open Claude en maak met Claude Design een nieuw design system. Hoe dat gaat, staat in ", ext(DESIGN_GUIDE_URL, "de uitleg van Anthropic"), "."],
-            "Claude Design zit in Claude zelf; het oude adres claude.ai/design sluit in december 2026."),
+            "Claude Design zit in Claude zelf, in je browser op claude.ai. Dit is dus niet het Claude-paneel in VS Code."),
           blok("Geef het wat je hebt",
             "Het adres van de website van je organisatie, het logo, en een huisstijlgids als die er is.",
             "Geen vertrouwelijke stukken."),
@@ -1489,7 +1637,7 @@ footer.foot p { margin: .25rem 0; }
             "Kies een versie die op een donkere achtergrond leesbaar is: in je tool staat het logo in een donkere balk."),
           blok("Vraag het blok met kleuren",
             "Plak deze vraag in de chat van je design system en bewaar het antwoord.",
-            voorbeeld("plak in de chat van je design system", "Geef de huisstijl van dit design system als één JSON-blok voor mijn webtool, met precies deze sleutels:\n{\"name\": \"\", \"primary\": \"\", \"accent\": \"\", \"surface\": \"\", \"ink\": \"\", \"success\": \"\", \"warning\": \"\", \"danger\": \"\", \"info\": \"\", \"radius\": \"\", \"darkMode\": \"\"}\nname is de naam van dit design system. De kleuren als hexcode: primary is de hoofdkleur voor knoppen en links, accent de tweede kleur, surface de achtergrond van de pagina in licht, ink de tekstkleur in licht. success, warning, danger en info zijn kleuren voor gelukt, let op, fout en mededeling, goed leesbaar als tekst op een witte achtergrond.\nradius is sharp als de stijl strak is en soft als hij afgerond is. darkMode is auto, of off als de huisstijl alleen licht is.\nAlleen het JSON-blok, zonder uitleg."),
+            opdracht({ plek: "chat", tekst: "Geef de huisstijl van dit design system als één JSON-blok voor mijn webtool, met precies deze sleutels:\n{\"name\": \"\", \"primary\": \"\", \"accent\": \"\", \"surface\": \"\", \"ink\": \"\", \"success\": \"\", \"warning\": \"\", \"danger\": \"\", \"info\": \"\", \"radius\": \"\", \"darkMode\": \"\"}\nname is de naam van dit design system. De kleuren als hexcode: primary is de hoofdkleur voor knoppen en links, accent de tweede kleur, surface de achtergrond van de pagina in licht, ink de tekstkleur in licht. success, warning, danger en info zijn kleuren voor gelukt, let op, fout en mededeling, goed leesbaar als tekst op een witte achtergrond.\nradius is sharp als de stijl strak is en soft als hij afgerond is. darkMode is auto, of off als de huisstijl alleen licht is.\nAlleen het JSON-blok, zonder uitleg." }),
             ziet("een blok met de naam en de waarden, tussen accolades.")),
         ),
         note("Bewaar het blok en het logo bij je halve pagina. In deel B, stap 6 plak je het blok en kies je het logo; de wizard controleert het contrast."),
@@ -1578,7 +1726,7 @@ footer.foot p { margin: .25rem 0; }
           blok("Log in bij GitHub",
             "Vraagt VS Code om in te loggen bij GitHub: klik Allow, log in in de browser en klik **Authorize**."),
           blok("Kies repo en map",
-            `Kies je nieuwe repo \`${slugOrHint()}\`.`,
+            `Kies je nieuwe repo: \`${slugOrHint()}\`.`,
             "Kies als map je werkmap: `C:\\Projecten` (op een Mac `Projecten` in je thuismap)."),
           blok("Open de repo",
             "Klik **Open** als VS Code vraagt of je de repo wilt openen, en daarna **Yes, I trust the authors**.",
@@ -1609,11 +1757,12 @@ footer.foot p { margin: .25rem 0; }
           blok("Commit en sync",
             "Open **Source Control** (het icoon met de vertakking links).",
             "Typ een boodschap en klik **Commit**. Vraagt VS Code of hij alle wijzigingen moet meenemen: ja.",
-            voorbeeld("de boodschap, bijvoorbeeld", "docs: projectplan uit de wizard"),
+            opdracht({ plek: "boodschap", tekst: "docs: projectplan uit de wizard" }),
             "Klik **Sync Changes**.",
             shot("vscode-commit-sync")),
           blok("Zeg dat het gedaan is",
-            voorbeeld("typ in het Claude-paneel", "gedaan"),
+            opdracht({ plek: "claude", label: "Typ in het Claude-paneel", tekst: "gedaan",
+              waarom: "Claude wacht tot jouw drie bestanden op GitHub staan. Pas daarna past het het template toe." }),
             "Claude past nu het template toe en schrijft de eerste specificatie. Dat duurt even.",
             ziet("een oplevering: de versie v0.02, de open vragen, en het handwerk met de namen van de variabelen voor Vercel.")),
         ),
@@ -1677,7 +1826,8 @@ footer.foot p { margin: .25rem 0; }
           blokken(
             blok("Pak de lijst erbij",
               "Pak de oplevering van Claude uit stap 3 erbij: daar staat de lijst met variabelen.",
-              "`pnpm template:apply` drukt hem ook af."),
+              "Kwijt? Vraag het Claude:",
+              opdracht({ plek: "claude", tekst: "Laat de lijst met variabelen voor Vercel nog eens zien, met per variabele de omgevingen. Alleen de namen, geen waarden." })),
             blok("Open de variabelen in Vercel",
               "Ga in Vercel naar je project, **Settings, Environment Variables**.",
               shot("vercel-variabelen")),
@@ -1685,16 +1835,19 @@ footer.foot p { margin: .25rem 0; }
               "**Key** exact zoals Claude hem noemt.",
               "**Value** zonder aanhalingstekens en zonder lege regel erachter.",
               "Kies de omgevingen die de lijst noemt.",
-              "Zet **Sensitive** aan bij elk geheim voor Production en Preview.",
+              "Zet **Sensitive** aan bij elk geheim (de waarden die je hieronder zelf maakt, en het secret van Microsoft) voor Production en Preview.",
               "Laat `DATABASE_URL` en `DATABASE_URL_UNPOOLED` met rust: die zijn van de koppeling met Neon."),
           ),
           H3("De vaste namen, en hoe je de waarde maakt"),
           blokken(
             blok("Geheimen die je zelf maakt",
-              "`AUTH_SECRET`: twee verschillende waarden. Maak ze in de terminal van VS Code met de regel hieronder, twee keer. De eerste voor Production, de tweede voor Preview en Development samen.",
-              voorbeeld("in de terminal van VS Code, twee keer", "node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\""),
-              "`CRON_SECRET`: alleen Production, gemaakt met:",
-              voorbeeld("in de terminal van VS Code", "node -e \"console.log(require('crypto').randomBytes(24).toString('hex'))\""),
+              "`AUTH_SECRET`: twee verschillende waarden. Maak ze met de opdracht hieronder, twee keer: de eerste voor Production, de tweede voor Preview en Development samen.",
+              opdracht({ plek: "terminal", label: "In de terminal van VS Code, twee keer", tekst: "node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\"",
+                waar: "De map maakt niet uit.",
+                waarom: "Je maakt een geheim zelf, op je eigen laptop, zodat het nooit in de chat met Claude komt. Vraag Claude dus niet om deze waarde." }),
+              "De terminal toont één regel willekeurige tekens: dat is de waarde. Selecteer die regel met de muis, kies met de rechtermuisknop **Copy**, en plak hem in Vercel bij **Value**. Daarna de opdracht nog een keer, voor de tweede regel in Vercel.",
+              "`CRON_SECRET`: alleen Production, op dezelfde manier gemaakt met:",
+              opdracht({ plek: "terminal", tekst: "node -e \"console.log(require('crypto').randomBytes(24).toString('hex'))\"" }),
               password || !known ? "`MFA_SECRET_KEY`, alleen bij de wachtwoordlogin: maak hem zoals `AUTH_SECRET`, met dezelfde waarde in Production en Preview." : null),
             blok("Het endpoint van productie",
               "`PRODUCTION_DB_ENDPOINT`: voor alle drie de omgevingen (Production, Preview en Development).",
@@ -1730,7 +1883,7 @@ footer.foot p { margin: .25rem 0; }
             ziet("wat Claude maakte, met onder meer `template.lock.json` en `docs/SPEC.md`.")),
           blok("Commit en sync",
             "Typ als boodschap de versie die Claude noemde.",
-            voorbeeld("de boodschap, bijvoorbeeld", "v0.02: eerste specificatie"),
+            opdracht({ plek: "boodschap", tekst: "v0.02: eerste specificatie" }),
             "Klik **Commit** en dan **Sync Changes**.",
             shot("vscode-commit-sync"),
             uitleg("Vandaag rechtstreeks op main",
@@ -1755,7 +1908,7 @@ footer.foot p { margin: .25rem 0; }
     }) },
     { title: "Je eerste account en tweestapsverificatie", nav: "Eerste account", body: () => {
       const entra = state.project.m365 === "yes";
-      const site = `https://${t(state.project.slug) || "mijn-tool"}.vercel.app`;
+      const slug = t(state.project.slug) || "jouw-tool";
       return {
         lead: "De eerste beheerder ben jij. Je maakt het account rechtstreeks op de productiedatabase, met een tijdelijk bestand dat je meteen weer weggooit.",
         doen: [
@@ -1763,20 +1916,26 @@ footer.foot p { margin: .25rem 0; }
           blokken(
             blok("Kopieer de verbindingsstring",
               "Open Neon via Vercel (Storage, je database, Open in Neon).",
-              "Kies de **productiebranch** en kopieer onder **Connect** de verbindingsstring."),
+              "Kies de **productiebranch** en kopieer onder **Connect** de verbindingsstring.",
+              note("De verbindingsstring is de sleutel van je echte database. Hij gaat alleen in het bestand hieronder, op je eigen laptop, en nooit in het Claude-paneel.", "warn")),
             blok("Maak een tijdelijk bestand",
-              "Maak in VS Code in de hoofdmap van je project een nieuw bestand `.env.eerste-account` met twee regels. Git negeert dit bestand.",
-              voorbeeld("in .env.eerste-account", "DATABASE_URL=<de verbindingsstring>\nAUTH_URL=<je eigen webadres>"),
-              `Je eigen webadres is iets als \`${site}\`.`),
+              "Klik in VS Code links in de lijst met bestanden met de rechtermuisknop op een lege plek, onder het laatste bestand, en kies **New File**. Typ als naam `.env.eerste-account`, met de punt vooraan, en druk op Enter.",
+              "Het bestand opent. Plak deze twee regels erin. Git negeert dit bestand, dus het gaat nooit naar GitHub.",
+              opdracht({ plek: "bestand", label: "In .env.eerste-account", tekst: () => `DATABASE_URL=<plak hier de verbindingsstring>\nAUTH_URL=${siteUrl()}` }),
+              "Vervang `<plak hier de verbindingsstring>`, inclusief `<` en `>`, door de verbindingsstring uit Neon. Kijk ook of het adres achter `AUTH_URL` klopt: het staat in Vercel onder **Domains**. Sla op met Ctrl+S (Cmd+S op een Mac)."),
             blok("Draai het script",
-              "Open de terminal (Terminal, New Terminal) en plak, met je eigen adres en naam:",
-              voorbeeld("in de terminal", "node --env-file=.env.eerste-account node_modules/tsx/dist/cli.mjs scripts/invite.ts -- jouw@adres.nl \"Jouw Naam\""),
+              "Vul je naam in en het adres waarmee je in je tool wilt inloggen. De wizard zet ze in de opdracht.",
+              ...meFields("c7", "Het adres waarmee je straks in je tool inlogt, meestal dat van je organisatie."),
+              opdracht({ plek: "terminal", tekst: () => `node --env-file=.env.eerste-account node_modules/tsx/dist/cli.mjs scripts/invite.ts -- ${meMail()} "${meName()}"`,
+                waar: `In de map van je project. Open de terminal pas als je project open staat in VS Code; dan staat hij daar vanzelf. De regel in de terminal eindigt dan op \`${slug}>\` (Windows) of \`${slug} %\` (Mac).`,
+                waarom: "Typ dit zelf en vraag het niet aan Claude: het script leest de verbindingsstring uit het bestand, en die hoort niet in de chat." }),
               ziet("een koppeling die zeven dagen geldig is.")),
             blok("Gooi het bestand weg",
-              "Verwijder `.env.eerste-account` meteen daarna.",
+              "Klik in de lijst met bestanden met de rechtermuisknop op `.env.eerste-account` en kies **Delete**. Doe het meteen: zo blijft de sleutel van je database niet op je laptop slingeren.",
               note("Plak de verbindingsstring nooit in de chat.", "warn")),
             blok("Kies je wachtwoord",
-              "Open de koppeling en kies een wachtwoord van minstens twaalf tekens.",
+              "Open de koppeling: houd Ctrl ingedrukt (Cmd op een Mac) en klik erop in de terminal, of kopieer hem naar je browser.",
+              "Kies een wachtwoord van minstens twaalf tekens.",
               "Een zin die je onthoudt is beter dan een moeilijk woord."),
             blok("Stel tweestapsverificatie in",
               "Log in met je adres en wachtwoord. Je gaat meteen door naar **Tweestapsverificatie instellen**.",
@@ -1810,7 +1969,7 @@ footer.foot p { margin: .25rem 0; }
             "Kies in Source Control bij de drie puntjes **Pull**."),
           blok("Maak de branch",
             "Klik linksonder op `main`, kies **Create new branch...** en typ de naam.",
-            voorbeeld("de naam van de branch", "release/next")),
+            opdracht({ plek: "branch", tekst: "release/next" })),
           blok("Laat Claude bouwen",
             "Claude levert op met een versie en met wat jij nog met de hand doet."),
           blok("Commit en Publish Branch",
@@ -1869,6 +2028,8 @@ footer.foot p { margin: .25rem 0; }
       h("p", { class: "lead" }, "Met deze wizard bouw je met Claude Code een eigen webtool op het template, in drie delen. Je kunt stoppen wanneer je wilt: de wizard onthoudt waar je was."),
       h("div", { class: "cards" }, cards),
       dag2("Na de eerste dag: je tool gescheiden in dev en prod, en AI die voorstelt in een vaste vorm, met de kosten in beeld."),
+      ...plekkenUitleg(),
+      woordenlijst(),
       H3("Wat er met je antwoorden gebeurt"),
       P("Niets verlaat je browser. De wizard heeft geen server en stuurt niets weg; alleen de schermafbeeldingen, de lettertypes en het logo komen uit dezelfde map. Je antwoorden en vinkjes staan alleen in de opslag van deze browser, onder de sleutels `foundation-wizard:v1` en `foundation-wizard-delen:v1`. Zet er geen wachtwoorden of andere geheimen in."),
     ];
@@ -1887,6 +2048,8 @@ footer.foot p { margin: .25rem 0; }
       H3("De acht stappen"),
       h("ol", {}, LIVE_STEPS.slice(1).map((step, i) => h("li", {}, h("a", { href: `#live-${i + 1}`, onclick: (event) => { event.preventDefault(); openPart("live", i + 1); } }, step.title), parts.live.done[i + 1] ? ", klaar" : ""))),
       P("Elke stap zegt wat je doet, hoe je ziet dat het gelukt is, en wat je doet als het misgaat. Vink een stap af als hij klaar is."),
+      ...plekkenUitleg(),
+      woordenlijst(),
     ] };
   }
   /* De eerste stap die nog niet is afgevinkt. */
@@ -2019,25 +2182,25 @@ footer.foot p { margin: .25rem 0; }
       h("p", { class: "lead" }, "De naam, de organisatie en de taal. De laatste vraag bepaalt hoe mensen inloggen."),
       field({ id: "f-name", label: "Naam van het project", obj: p, key: "name", hint: "Zoals hij in de titelbalk en op het inlogscherm staat, 2 tot 60 tekens.", example: EXAMPLE.name, input: onName }),
       field({ id: "f-slug", label: "Technische naam (slug)", obj: p, key: "slug", code: true,
-        hint: "Voor de repo, het Vercel-project, de database en de cookies: kleine letters, cijfers en koppeltekens, beginnend met een letter, 2 tot 31 tekens. Volgt de naam tot je hem zelf aanpast, en verandert na de start nooit meer.",
+        hint: "De naam die computers gebruiken: voor het adres van je repo, je project in Vercel en je database. Kleine letters, cijfers en koppeltekens, beginnend met een letter, 2 tot 31 tekens. Hij volgt de naam tot je hem zelf aanpast, en verandert na de start nooit meer.",
         input: (value) => { p.slugEdited = value.trim() !== ""; },
         blur: (input) => {
           const value = input.value.trim() ? input.value.trim().toLowerCase() : slugify(p.name);
           if (!input.value.trim()) p.slugEdited = false;
           if (value !== input.value) { input.value = value; p.slug = value; save(); }
         } }),
-      field({ id: "f-description", label: "Omschrijving in één zin", obj: p, key: "description", rows: 2, max: 200, hint: "Wat het project is, in 10 tot 200 tekens. Komt in de metadata van de pagina en in README.md.", example: EXAMPLE.description }),
+      field({ id: "f-description", label: "Omschrijving in één zin", obj: p, key: "description", rows: 2, max: 200, hint: "Wat het project is, in 10 tot 200 tekens. Komt in de beschrijving van de pagina en in het leesmij-bestand van je project (README.md).", example: EXAMPLE.description }),
       field({ id: "f-org", label: "Organisatie", obj: p, key: "organisation", autocomplete: "organization", example: EXAMPLE.organisation }),
       field({ id: "f-domain", label: "Maildomein (optioneel)", obj: p, key: "mailDomain", code: true, hint: "Het domein van de mailadressen van de organisatie, zoals voorbeeld.nl, zonder @.",
         blur: (input) => { const value = domainOf(input.value); if (value !== input.value) { input.value = value; p.mailDomain = value; save(); } } }),
       field({ id: "f-owner", label: "Eigenaar (optioneel)", obj: p, key: "owner", autocomplete: "name", hint: "De persoon die bij twijfel beslist. Voor het projectplan en de checklist.", example: EXAMPLE.owner }),
       radios({ id: "f-lang", legend: "Taal van de interface", obj: p, key: "uiLanguage", hint: "De documentatie is altijd Nederlands.", options: [["nl", "Nederlands"], ["en", "Engels"]] }),
-      field({ id: "f-tz", label: "Tijdzone", obj: p, key: "timezone", code: true, list: "tz-list", hint: "Voor datums en voor het rooster van taken die vanzelf draaien. Een IANA-naam, zoals Europe/Amsterdam." }),
+      field({ id: "f-tz", label: "Tijdzone", obj: p, key: "timezone", code: true, list: "tz-list", hint: "Voor datums, en voor taken die je tool vanzelf op vaste tijden doet. Laat Europe/Amsterdam staan als je tool in Nederland wordt gebruikt." }),
       radios({ id: "f-m365", legend: "Is er een Microsoft 365-tenant waar een beheerder een app mag registreren?", obj: p, key: "m365", change: rerender,
-        hint: "Dit bepaalt de inlog. Ja heeft de voorkeur: er zijn geen wachtwoorden te beheren, en wie vertrekt, verliest vanzelf de toegang.",
+        hint: "Een tenant is de Microsoft 365-omgeving van je organisatie, waarin ook Outlook en Teams draaien. Dit bepaalt de inlog. Ja heeft de voorkeur: er zijn geen wachtwoorden te beheren, en wie vertrekt, verliest vanzelf de toegang. Weet je het niet, vraag het dan je IT-afdeling.",
         options: [
-          ["yes", "Ja", "Inloggen met het Microsoft-account van de organisatie (Entra). Mail gaat dan standaard via een gedeelde postbus (Microsoft Graph)."],
-          ["no", "Nee", "Eigen accounts met wachtwoord en tweestapsverificatie. Mail gaat via een mailaanbieder (SMTP), want uitnodigingen en herstelkoppelingen gaan per mail."],
+          ["yes", "Ja", "Inloggen met het Microsoft-account van de organisatie (Microsoft Entra), hetzelfde als voor Outlook en Teams. Mail gaat dan standaard via een gedeelde postbus van de organisatie."],
+          ["no", "Nee", "Eigen accounts met wachtwoord en tweestapsverificatie. Mail gaat dan via een mailaanbieder, want uitnodigingen en herstelkoppelingen gaan per mail."],
         ] }),
     ];
     if (p.m365 === "no") {

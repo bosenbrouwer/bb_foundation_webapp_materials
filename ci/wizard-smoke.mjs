@@ -385,7 +385,7 @@ try {
 
   // Telefoonbreedte: niets schuift opzij.
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const hash of ["#voorbereiden", "#voorbereiden-2", "#ontwerpen", "#live-1", "#live-3", "#live-8"]) {
+  for (const hash of ["#voorbereiden", "#voorbereiden-2", "#voorbereiden-3", "#ontwerpen", "#live-1", "#live-3", "#live-5", "#live-7", "#live-8"]) {
     await page.goto(`${index}${hash}`);
     await heading.waitFor({ state: "visible" });
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -487,6 +487,48 @@ try {
   await page.goto(`${index}#live-1`);
   await headingIs("Stap 1 van 8", "dag 1: Use this template opent via het adres");
   check((await page.locator(`main a[href="https://github.com/${new URL(pin.repo).pathname.replace(/^\/|\.git$/g, "")}"]`).count()) === 1 && ((await page.locator("main").textContent()) ?? "").includes("afgeschermde repo"), "dag 1: de link naar het template is het adres uit template.json, en de stap zegt dat de repo is afgeschermd");
+
+  /*
+   * Code draaien, voor leken: elke opdracht noemt de plek waar hij hoort, heeft een knop Kopieer en
+   * een uitklapper met hoe die plek werkt. De opdrachten met je naam of adres vult de wizard zelf in.
+   */
+  await page.goto(`${index}#voorbereiden-0`);
+  const welcome = (await page.locator("main").textContent()) ?? "";
+  check(welcome.includes("Waar je typt") && welcome.includes("Het Claude-paneel") && (await page.locator("main details summary", { hasText: "Woorden die je tegenkomt" }).count()) === 1, "dag 1: het welkom noemt waar je typt en heeft een woordenlijst");
+  await page.goto(`${index}#voorbereiden-3`);
+  await headingIs("Stap 3 van 8", "dag 1: git instellen opent via het adres");
+  await page.fill("#a3-name", "Anna de Vries");
+  await page.fill("#a3-email", "anna@deweide.example");
+  const gitCodes = page.locator("main figure.opdracht[data-plek='terminal'] pre code");
+  check((await gitCodes.nth(0).textContent()) === 'git config --global user.name "Anna de Vries"' && (await gitCodes.nth(1).textContent()) === 'git config --global user.email "anna@deweide.example"', "dag 1: de opdrachten voor git nemen je naam en adres over terwijl je typt");
+  await page.locator("main figure.opdracht").first().getByRole("button", { name: "Kopieer" }).click();
+  await page.locator("main figure.opdracht").first().getByRole("button", { name: "Gekopieerd" }).waitFor({ state: "visible" });
+  check((await page.evaluate(() => navigator.clipboard.readText())) === 'git config --global user.name "Anna de Vries"', "dag 1: Kopieer zet precies de opdracht op het klembord");
+  for (const hash of ["#voorbereiden-2", "#voorbereiden-3", "#voorbereiden-5", "#voorbereiden-7", "#live-3", "#live-5", "#live-6", "#live-7", "#live-8"]) {
+    await page.goto(`${index}${hash}`);
+    await heading.waitFor({ state: "visible" });
+    const blocks = page.locator("main figure.opdracht");
+    const total = await blocks.count();
+    let complete = total > 0;
+    for (let i = 0; i < total; i += 1) {
+      const block = blocks.nth(i);
+      complete = complete && (await block.locator("figcaption").count()) === 1 && (await block.getByRole("button", { name: "Kopieer" }).count()) === 1 && (await block.locator("details > summary").count()) === 1;
+    }
+    check(complete, `dag 1: elke opdracht bij ${hash} noemt de plek, heeft Kopieer en zegt hoe die plek werkt (${total})`);
+    const bare = await page.locator("main figure.voorbeeld:not(.opdracht) figcaption").evaluateAll((captions) => captions.filter((caption) => /terminal|claude-paneel|powershell|chat/i.test(caption.textContent ?? "")).length);
+    check(bare === 0, `dag 1: bij ${hash} staat geen opdracht zonder knop en zonder plek`);
+  }
+  await page.goto(`${index}#live-7`);
+  await headingIs("Stap 7 van 8", "dag 1: het eerste account opent via het adres");
+  const inviteCode = () => page.locator("main figure.opdracht[data-plek='terminal'] pre code").first().textContent();
+  const firstAccount = (await page.locator("main").textContent()) ?? "";
+  check((await inviteCode()).endsWith('-- anna@deweide.example "Anna de Vries"') && (await page.inputValue("#c7-name")) === "Anna de Vries", "dag 1: de opdracht voor het eerste account neemt je naam en adres uit stap 3 over");
+  check(firstAccount.includes(`${CASE.slug}>`) && firstAccount.includes("vraag het niet aan Claude") && firstAccount.includes("New File"), "dag 1: het eerste account zegt in welke map, hoe je het bestand maakt, en waarom niet via Claude");
+  check(((await page.locator("main figure.opdracht[data-plek='bestand'] pre code").textContent()) ?? "").includes(`AUTH_URL=https://${CASE.slug}.vercel.app`), "dag 1: het tijdelijke bestand heeft het webadres van je tool al ingevuld");
+  await page.fill("#c7-name", 'Anna "de" Vries$');
+  check((await inviteCode()).endsWith('"Anna de Vries"'), "dag 1: tekens die een opdracht breken, komen niet in de opdracht");
+  await page.fill("#c7-name", "Anna de Vries");
+
   const day2Url = pathToFileURL(join(root, "wizard", "workshop-2.html")).href;
   const day2 = await context.newPage();
   day2.setDefaultTimeout(15_000);
