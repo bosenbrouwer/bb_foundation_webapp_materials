@@ -1214,10 +1214,10 @@ footer.foot p { margin: .25rem 0; }
       const real = state.realData === "yes" || state.realData === "no" ? state.realData : "";
       /* De regels voor `.env.local` als tabel en niet als voorbeeld: de rooktest wil in deze stap geen `pre` vóór de opdracht voor Claude, en bij het antwoord ja geen enkele. */
       const toSeed = () => [
-        "Kies in Neon de branch `seed` en klik **Connect**. Open `.env.local`:",
+        "Kies in Neon de branch `seed` en klik **Connect**. Open `.env.local`. Staat een regel er nog niet, typ hem er dan bij.",
         table(["Regel in .env.local", "Wat je doet"], [
-          ["`DATABASE_URL=`", "vervang de waarde door de **pooled** verbindingsstring (met `-pooler` in de hostnaam)"],
-          ["`DATABASE_URL_UNPOOLED=`", "vervang de waarde door de **direct** string (zonder)"],
+          ["`DATABASE_URL=`", "zet hierachter de **pooled** verbindingsstring (met `-pooler` in de hostnaam)"],
+          ["`DATABASE_URL_UNPOOLED=`", "zet hierachter de **direct** string (zonder)"],
           ["`SEED_TARGET=`", "zet deze regel erbij, met het endpoint-id van `seed`, iets als `ep-woord-woord-a1b2c3d4`"],
         ]),
       ];
