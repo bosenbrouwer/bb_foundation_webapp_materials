@@ -1,5 +1,5 @@
 {
-  "uitleg": "De schermafbeeldingen bij de stappen van de wizard. Bron van wizard/index.html: ci/schermen-opnemen.mjs neemt ze op en bedt deze lijst daar in. Kaders in procenten van het beeld: x en y linksboven, b breed, h hoog.",
+  "uitleg": "De schermafbeeldingen bij de stappen van de wizard. Bron van wizard/index.html: ci/schermen-opnemen.mjs neemt ze op en bedt deze lijst daar in. Kaders in procenten van het beeld: x en y linksboven, b breed, h hoog. Een kader met nr hoort bij de regel met dat nummer. Een tekening is het venster nagetekend, zolang er geen opname is.",
   "schermen": [
     {
       "id": "github-aanmelden",
@@ -167,48 +167,318 @@
       "id": "vercel-nieuw-project",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Vercel, Add New Project, met de lijst van je repo's en de knop Import.",
+      "alt": "Nieuw project in Vercel, met de lijst van je repo's en de knop Import.",
       "standVan": null,
-      "uitleg": "https://vercel.com/docs/getting-started-with-vercel/import",
-      "kaders": [],
-      "klikpad": [
-        "Ga naar vercel.com en log in met GitHub.",
-        "Klik rechtsboven op Add New, dan Project.",
-        "Klik bij je repo op Import. Staat hij er niet bij: klik Adjust GitHub App Permissions en geef Vercel toegang tot die repo.",
-        "Laat de instellingen staan en klik Deploy."
-      ]
+      "uitleg": "https://vercel.com/docs/projects/managing-projects",
+      "kaders": []
     },
     {
       "id": "vercel-storage-neon",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Het tabblad Storage van een Vercel-project, met Create Database en Neon.",
+      "alt": "Storage in Vercel, met de knop Create Database.",
       "standVan": null,
-      "uitleg": "https://vercel.com/marketplace/neon",
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": []
+    },
+    {
+      "id": "neon-configuratie",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Configuration and Plan, met regio Frankfurt, Auth uit, Realtime uit en het gratis plan.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
       "kaders": [],
-      "klikpad": [
-        "Open je project in Vercel.",
-        "Klik op het tabblad Storage.",
-        "Klik Create Database en kies Neon.",
-        "Kies regio Frankfurt en het gratis plan, en klik Create.",
-        "Koppel de database aan Production, Preview en Development, en klik Connect."
-      ]
+      "tekening": {
+        "site": "vercel",
+        "titel": "Configuration and Plan",
+        "velden": [
+          {
+            "label": "Region",
+            "nr": 1,
+            "tekst": "Frankfurt (eu-central-1)"
+          },
+          {
+            "label": "Auth",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Auth",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Realtime",
+            "nr": 3,
+            "vinkjes": [
+              [
+                "Realtime",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Installation Plan",
+            "nr": 4,
+            "rondjes": [
+              [
+                "Free",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Continue",
+          "nr": 5
+        }
+      }
+    },
+    {
+      "id": "neon-bevestigen",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Confirmation, met de naam van je project bij Resource Name.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": [],
+      "tekening": {
+        "site": "vercel",
+        "titel": "Confirmation",
+        "velden": [
+          {
+            "label": "Resource Name",
+            "nr": 1,
+            "tekst": "{slug}"
+          }
+        ],
+        "knop": {
+          "tekst": "Create",
+          "nr": 2
+        }
+      }
+    },
+    {
+      "id": "neon-koppelen",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Connect a Project, met Production en Preview aan, Development uit, en een databasebranch voor Preview.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": [],
+      "tekening": {
+        "site": "vercel",
+        "titel": "Connect a Project",
+        "velden": [
+          {
+            "label": "Project",
+            "nr": 1,
+            "tekst": "{slug}"
+          },
+          {
+            "label": "Environments",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Production",
+                true
+              ],
+              [
+                "Preview",
+                true
+              ],
+              [
+                "Development",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Create database branch for deployment",
+            "nr": 3,
+            "vinkjes": [
+              [
+                "Preview",
+                true
+              ],
+              [
+                "Production",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Custom Prefix",
+            "nr": 4,
+            "tekst": ""
+          },
+          {
+            "label": "Sensitive",
+            "nr": 5,
+            "vinkjes": [
+              [
+                "Sensitive",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Connect",
+          "nr": 6
+        }
+      }
+    },
+    {
+      "id": "neon-branches",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Branches in Neon, met de knop New branch.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": []
+    },
+    {
+      "id": "neon-nieuwe-branch",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Create new branch, met de naam seed en automatisch verwijderen uit.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": [],
+      "tekening": {
+        "site": "neon",
+        "titel": "Create new branch",
+        "velden": [
+          {
+            "label": "Name",
+            "nr": 1,
+            "tekst": "seed"
+          },
+          {
+            "label": "Auto-delete",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Automatically delete branch after 1 day",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Parent branch",
+            "nr": 3,
+            "tekst": "production"
+          },
+          {
+            "label": "Include",
+            "nr": 4,
+            "rondjes": [
+              [
+                "Current data",
+                true
+              ],
+              [
+                "Past data",
+                false
+              ],
+              [
+                "Schema only",
+                false
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Create",
+          "nr": 5
+        }
+      }
+    },
+    {
+      "id": "neon-default",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "De pagina van de branch seed in Neon, met Set as default in het menu.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": []
+    },
+    {
+      "id": "neon-computes",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Computes in Neon, met de Endpoint ID van de productiebranch.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/computes",
+      "kaders": []
     },
     {
       "id": "vercel-variabelen",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Settings, Environment Variables in Vercel, met de velden Key en Value.",
+      "alt": "Environment Variables in Vercel, met de knop Add Environment Variable.",
       "standVan": null,
-      "uitleg": "https://vercel.com/docs/environment-variables",
+      "uitleg": "https://vercel.com/docs/environment-variables/managing-environment-variables",
+      "kaders": []
+    },
+    {
+      "id": "vercel-deployments",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Deployments in Vercel, met de bovenste regel op Ready.",
+      "standVan": null,
+      "uitleg": "https://vercel.com/docs/deployments/managing-deployments",
+      "kaders": []
+    },
+    {
+      "id": "neon-connect",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Connect to your branch, met de branch production en Connection pooling aan.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/connect/connect-from-any-app",
       "kaders": [],
-      "klikpad": [
-        "Open je project in Vercel.",
-        "Klik Settings, dan Environment Variables.",
-        "Vul bij Key de naam in die Claude noemde, en bij Value de waarde. Plak de waarde nooit in de chat.",
-        "Kies de omgevingen die Claude noemde en klik Save.",
-        "Ga naar Deployments en klik bij de bovenste op Redeploy, zodat de nieuwe waarde werkt."
-      ]
+      "tekening": {
+        "site": "neon",
+        "titel": "Connect to your branch",
+        "velden": [
+          {
+            "label": "Branch",
+            "tekst": "production"
+          },
+          {
+            "label": "Compute",
+            "nr": 4,
+            "tekst": "Primary"
+          },
+          {
+            "label": "Database",
+            "nr": 4,
+            "tekst": "neondb"
+          },
+          {
+            "label": "Role",
+            "nr": 4,
+            "tekst": "neondb_owner"
+          },
+          {
+            "label": "Connection pooling",
+            "nr": 5,
+            "vinkjes": [
+              [
+                "Connection pooling",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Copy snippet",
+          "nr": 6
+        }
+      }
     }
   ]
 }

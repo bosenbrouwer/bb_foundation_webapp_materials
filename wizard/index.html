@@ -233,6 +233,70 @@ dl.trouble dd { margin: .125rem 0 0; padding-left: .75rem; border-left: 3px soli
 .voorbeeld .waar { margin: .375rem 0 0; }
 .voorbeeld details { margin: .25rem 0 0; }
 .voorbeeld details ul { margin: .25rem 0 0; }
+/* Een scherm van Vercel of Neon, veld voor veld: waar je bent, één handeling per regel, het beeld en de controle. */
+.scherm { background: var(--card); border: 1px solid var(--soft); border-radius: var(--radius-card); margin: 1rem 0; overflow: hidden; }
+.scherm-waar { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin: 0; padding: .5rem .875rem; background: var(--muted-bg); font-size: .9375rem; }
+.site { font: 600 .875rem/1.6 var(--font-display); padding: 0 .625rem; border-radius: var(--radius); background: #111111; color: #ffffff; }
+.site.neon { background: #0d5c4a; }
+.scherm-waar a { margin-left: auto; font-weight: 600; }
+.scherm-in { padding: .25rem .875rem .875rem; }
+.handelingen { list-style: none; counter-reset: handeling; margin: 0; padding: 0; }
+.handelingen > li { counter-increment: handeling; display: grid; grid-template-columns: 1.625rem 5.75rem minmax(0, 1fr); gap: .125rem .625rem; align-items: start; margin: 0; padding: .5rem 0; border-bottom: 1px solid var(--soft); }
+.handelingen > li::before { content: counter(handeling); }
+.handelingen > li::before, .venster .nr { width: 1.625rem; height: 1.625rem; border-radius: 50%; background: var(--dark); color: var(--lime); font: 700 .8125rem/1.625rem var(--font-display); text-align: center; }
+.werkwoord { font: 600 .875rem/1.625rem var(--font-display); text-align: center; border-radius: var(--radius); background: var(--lime); color: var(--dark); }
+.werkwoord.rust { background: var(--muted-bg); color: var(--ink-soft); }
+.werkwoord.uit { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 1px var(--warn-line); }
+.handelingen small { display: block; font-size: .875rem; line-height: 1.45; color: var(--muted); }
+.handelingen .kopieer { display: inline-flex; min-height: 32px; padding: 0 .625rem; margin-left: .375rem; font-size: .8125rem; }
+.klopt, .anders { margin: .75rem 0 0; padding: .5rem .75rem; border-radius: var(--radius); font-size: .9375rem; }
+.klopt { background: var(--ok-bg); color: var(--ok); }
+.anders { background: var(--warn-bg); color: var(--warn); }
+.klopt a, .anders a { color: inherit; }
+@media (max-width: 30rem) {
+  .handelingen > li { grid-template-columns: 1.625rem minmax(0, 1fr); }
+  .handelingen > li > div { grid-column: 2; }
+  .werkwoord { justify-self: start; padding: 0 .625rem; }
+  .scherm-waar a { margin-left: 0; }
+}
+/* Het scherm nagetekend, zolang er geen opname is. De nummers zijn die van de handelingen. */
+figure.tekening { margin: 1rem 0 0; }
+figure.tekening figcaption { margin-top: .375rem; font-size: .875rem; color: var(--muted); }
+.venster { max-width: 30rem; padding: 1rem; border: 1px solid #d0d0d0; border-radius: var(--radius-card); background: #fafafa; color: #171717; font: .9375rem/1.45 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+.venster.neon { border-color: #101413; background: #101413; color: #f2f4f3; }
+.venster-titel { margin: 0 0 .75rem; font-size: 1.0625rem; font-weight: 600; }
+.veld { display: grid; grid-template-columns: minmax(0, 1fr) 1.625rem; gap: .125rem .625rem; align-items: center; margin-bottom: .75rem; }
+.veld-naam { grid-column: 1 / -1; font-size: .8125rem; color: #595959; }
+.venster.neon .veld-naam { color: #a9b4b0; }
+.veld-tekst { min-height: 2.375rem; padding: .4375rem .625rem; border: 1px solid #c4c4c4; border-radius: 6px; background: #ffffff; overflow-wrap: anywhere; }
+.venster.neon .veld-tekst { border-color: #4a5552; background: #101413; }
+.veld-opties { display: flex; flex-wrap: wrap; gap: .375rem 1rem; }
+.optie { display: inline-flex; align-items: center; gap: .4375rem; }
+.optie::before { content: ""; flex: none; width: 1.125rem; height: 1.125rem; border: 1.5px solid #808080; border-radius: 4px; font: 700 .8125rem/.9375rem system-ui, sans-serif; text-align: center; }
+.optie.rond::before { border-radius: 50%; }
+.optie.aan::before { content: "\2713"; border-color: #171717; background: #171717; color: #ffffff; }
+.venster.neon .optie.aan::before { border-color: #f2f4f3; background: #f2f4f3; color: #101413; }
+.venster-knop { display: flex; justify-content: flex-end; align-items: center; gap: .625rem; }
+.venster-knop > span:first-child { padding: .4375rem .875rem; border-radius: 6px; background: #171717; color: #ffffff; font-weight: 600; }
+.venster.neon .venster-knop > span:first-child { background: #f2f4f3; color: #101413; }
+.venster.neon .nr { background: var(--lime); color: var(--dark); }
+.kader.met-nr .kader-label { left: auto; right: calc(100% + 5px); bottom: auto; top: calc(50% - .8125rem); min-width: 1.625rem; height: 1.625rem; padding: 0; border-radius: 50%; color: var(--lime); font: 700 .8125rem/1.625rem var(--font-display); text-align: center; }
+.kader.met-nr .kader-label::after { display: none; }
+.kader.met-nr.rand .kader-label { right: -14px; top: -14px; }
+/* Een vinkje per deel van een lange stap, en de regels die je één voor één in Vercel zet. */
+.deelvink { display: flex; gap: .625rem; align-items: flex-start; margin: .75rem 0 0; padding: .625rem .875rem; border: 1px solid var(--soft); border-radius: var(--radius); background: var(--card); }
+.deelvink.aan { border-color: var(--ok-line); background: var(--ok-bg); }
+.deelvink input { flex: none; width: 1.25rem; height: 1.25rem; margin: .2rem 0 0; accent-color: var(--ok-line); }
+.regels { display: grid; gap: .5rem; margin: .75rem 0; }
+details.regel { margin: 0; border: 1px solid var(--soft); border-radius: var(--radius); background: var(--card); }
+details.regel > summary { flex-wrap: wrap; gap: .125rem .625rem; padding: .5rem .875rem; font-family: var(--font-sans); font-weight: 400; }
+details.regel > summary code { font-weight: 700; background: none; padding: 0; }
+details.regel[open] { border-color: var(--dark); }
+details.regel.aan { border-color: var(--ok-line); background: var(--ok-bg); }
+details.regel.aan > summary::before { content: "\2713"; color: var(--ok); font-weight: 700; }
+.regel-soort { margin-left: auto; font: 600 .875rem/1.6 var(--font-display); }
+.regel-in { padding: 0 .875rem .875rem; }
+.regel-in .scherm { margin: .25rem 0 0; }
 dl.woorden dt { font-weight: 600; margin-top: .5rem; }
 dl.woorden dd { margin: 0; }
 .ziet { border-left: 3px solid var(--lime); padding-left: .625rem; }
@@ -266,7 +330,12 @@ figure.shot { margin: 1rem 0 1.5rem; }
 .kader.below .kader-label::after { top: auto; bottom: 100%; border-top-color: transparent; border-bottom-color: var(--dark); }
 .kader.right .kader-label { left: auto; right: -3px; }
 .kader.right .kader-label::after { left: auto; right: 12px; }
-@media (max-width: 30rem) { .kader-label { font-size: .75rem; } }
+@media (max-width: 30rem) {
+  .kader-label { font-size: .75rem; }
+  .kader.met-nr { border-width: 2px; box-shadow: 0 0 0 2px var(--lime); }
+  .kader.met-nr .kader-label { top: calc(50% - .5625rem); min-width: 1.125rem; height: 1.125rem; font-size: .6875rem; line-height: 1.125rem; }
+  .kader.met-nr.rand .kader-label { top: -10px; right: -10px; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .kader { animation: kader-pulse 1.4s ease-out 2; }
   @keyframes kader-pulse { from { box-shadow: 0 0 0 3px var(--lime), 0 0 0 12px rgba(205, 246, 101, .5); } to { box-shadow: 0 0 0 3px var(--lime), 0 0 0 12px rgba(205, 246, 101, 0); } }
@@ -287,7 +356,7 @@ footer.foot p { margin: .25rem 0; }
 </style>
 <script type="application/json" id="schermen">
 {
-  "uitleg": "De schermafbeeldingen bij de stappen van de wizard. Bron van wizard/index.html: ci/schermen-opnemen.mjs neemt ze op en bedt deze lijst daar in. Kaders in procenten van het beeld: x en y linksboven, b breed, h hoog.",
+  "uitleg": "De schermafbeeldingen bij de stappen van de wizard. Bron van wizard/index.html: ci/schermen-opnemen.mjs neemt ze op en bedt deze lijst daar in. Kaders in procenten van het beeld: x en y linksboven, b breed, h hoog. Een kader met nr hoort bij de regel met dat nummer. Een tekening is het venster nagetekend, zolang er geen opname is.",
   "schermen": [
     {
       "id": "github-aanmelden",
@@ -455,48 +524,318 @@ footer.foot p { margin: .25rem 0; }
       "id": "vercel-nieuw-project",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Vercel, Add New Project, met de lijst van je repo's en de knop Import.",
+      "alt": "Nieuw project in Vercel, met de lijst van je repo's en de knop Import.",
       "standVan": null,
-      "uitleg": "https://vercel.com/docs/getting-started-with-vercel/import",
-      "kaders": [],
-      "klikpad": [
-        "Ga naar vercel.com en log in met GitHub.",
-        "Klik rechtsboven op Add New, dan Project.",
-        "Klik bij je repo op Import. Staat hij er niet bij: klik Adjust GitHub App Permissions en geef Vercel toegang tot die repo.",
-        "Laat de instellingen staan en klik Deploy."
-      ]
+      "uitleg": "https://vercel.com/docs/projects/managing-projects",
+      "kaders": []
     },
     {
       "id": "vercel-storage-neon",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Het tabblad Storage van een Vercel-project, met Create Database en Neon.",
+      "alt": "Storage in Vercel, met de knop Create Database.",
       "standVan": null,
-      "uitleg": "https://vercel.com/marketplace/neon",
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": []
+    },
+    {
+      "id": "neon-configuratie",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Configuration and Plan, met regio Frankfurt, Auth uit, Realtime uit en het gratis plan.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
       "kaders": [],
-      "klikpad": [
-        "Open je project in Vercel.",
-        "Klik op het tabblad Storage.",
-        "Klik Create Database en kies Neon.",
-        "Kies regio Frankfurt en het gratis plan, en klik Create.",
-        "Koppel de database aan Production, Preview en Development, en klik Connect."
-      ]
+      "tekening": {
+        "site": "vercel",
+        "titel": "Configuration and Plan",
+        "velden": [
+          {
+            "label": "Region",
+            "nr": 1,
+            "tekst": "Frankfurt (eu-central-1)"
+          },
+          {
+            "label": "Auth",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Auth",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Realtime",
+            "nr": 3,
+            "vinkjes": [
+              [
+                "Realtime",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Installation Plan",
+            "nr": 4,
+            "rondjes": [
+              [
+                "Free",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Continue",
+          "nr": 5
+        }
+      }
+    },
+    {
+      "id": "neon-bevestigen",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Confirmation, met de naam van je project bij Resource Name.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": [],
+      "tekening": {
+        "site": "vercel",
+        "titel": "Confirmation",
+        "velden": [
+          {
+            "label": "Resource Name",
+            "nr": 1,
+            "tekst": "{slug}"
+          }
+        ],
+        "knop": {
+          "tekst": "Create",
+          "nr": 2
+        }
+      }
+    },
+    {
+      "id": "neon-koppelen",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Connect a Project, met Production en Preview aan, Development uit, en een databasebranch voor Preview.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/guides/vercel-managed-integration",
+      "kaders": [],
+      "tekening": {
+        "site": "vercel",
+        "titel": "Connect a Project",
+        "velden": [
+          {
+            "label": "Project",
+            "nr": 1,
+            "tekst": "{slug}"
+          },
+          {
+            "label": "Environments",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Production",
+                true
+              ],
+              [
+                "Preview",
+                true
+              ],
+              [
+                "Development",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Create database branch for deployment",
+            "nr": 3,
+            "vinkjes": [
+              [
+                "Preview",
+                true
+              ],
+              [
+                "Production",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Custom Prefix",
+            "nr": 4,
+            "tekst": ""
+          },
+          {
+            "label": "Sensitive",
+            "nr": 5,
+            "vinkjes": [
+              [
+                "Sensitive",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Connect",
+          "nr": 6
+        }
+      }
+    },
+    {
+      "id": "neon-branches",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Branches in Neon, met de knop New branch.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": []
+    },
+    {
+      "id": "neon-nieuwe-branch",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Create new branch, met de naam seed en automatisch verwijderen uit.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": [],
+      "tekening": {
+        "site": "neon",
+        "titel": "Create new branch",
+        "velden": [
+          {
+            "label": "Name",
+            "nr": 1,
+            "tekst": "seed"
+          },
+          {
+            "label": "Auto-delete",
+            "nr": 2,
+            "vinkjes": [
+              [
+                "Automatically delete branch after 1 day",
+                false
+              ]
+            ]
+          },
+          {
+            "label": "Parent branch",
+            "nr": 3,
+            "tekst": "production"
+          },
+          {
+            "label": "Include",
+            "nr": 4,
+            "rondjes": [
+              [
+                "Current data",
+                true
+              ],
+              [
+                "Past data",
+                false
+              ],
+              [
+                "Schema only",
+                false
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Create",
+          "nr": 5
+        }
+      }
+    },
+    {
+      "id": "neon-default",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "De pagina van de branch seed in Neon, met Set as default in het menu.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/branches",
+      "kaders": []
+    },
+    {
+      "id": "neon-computes",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Computes in Neon, met de Endpoint ID van de productiebranch.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/manage/computes",
+      "kaders": []
     },
     {
       "id": "vercel-variabelen",
       "opname": "ingelogd",
       "bestand": null,
-      "alt": "Settings, Environment Variables in Vercel, met de velden Key en Value.",
+      "alt": "Environment Variables in Vercel, met de knop Add Environment Variable.",
       "standVan": null,
-      "uitleg": "https://vercel.com/docs/environment-variables",
+      "uitleg": "https://vercel.com/docs/environment-variables/managing-environment-variables",
+      "kaders": []
+    },
+    {
+      "id": "vercel-deployments",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Deployments in Vercel, met de bovenste regel op Ready.",
+      "standVan": null,
+      "uitleg": "https://vercel.com/docs/deployments/managing-deployments",
+      "kaders": []
+    },
+    {
+      "id": "neon-connect",
+      "opname": "ingelogd",
+      "bestand": null,
+      "alt": "Het venster Connect to your branch, met de branch production en Connection pooling aan.",
+      "standVan": null,
+      "uitleg": "https://neon.com/docs/connect/connect-from-any-app",
       "kaders": [],
-      "klikpad": [
-        "Open je project in Vercel.",
-        "Klik Settings, dan Environment Variables.",
-        "Vul bij Key de naam in die Claude noemde, en bij Value de waarde. Plak de waarde nooit in de chat.",
-        "Kies de omgevingen die Claude noemde en klik Save.",
-        "Ga naar Deployments en klik bij de bovenste op Redeploy, zodat de nieuwe waarde werkt."
-      ]
+      "tekening": {
+        "site": "neon",
+        "titel": "Connect to your branch",
+        "velden": [
+          {
+            "label": "Branch",
+            "tekst": "production"
+          },
+          {
+            "label": "Compute",
+            "nr": 4,
+            "tekst": "Primary"
+          },
+          {
+            "label": "Database",
+            "nr": 4,
+            "tekst": "neondb"
+          },
+          {
+            "label": "Role",
+            "nr": 4,
+            "tekst": "neondb_owner"
+          },
+          {
+            "label": "Connection pooling",
+            "nr": 5,
+            "vinkjes": [
+              [
+                "Connection pooling",
+                true
+              ]
+            ]
+          }
+        ],
+        "knop": {
+          "tekst": "Copy snippet",
+          "nr": 6
+        }
+      }
     }
   ]
 }
@@ -721,7 +1060,7 @@ footer.foot p { margin: .25rem 0; }
   let state = load();
 
   /* De toestand van deel A en C, en welk deel open staat. Los van deel B, zodat de sleutel van B blijft werken. */
-  function freshParts() { return { version: 2, part: "voorbereiden", prep: { step: 0, done: {} }, live: { step: 0, done: {} } }; }
+  function freshParts() { return { version: 2, part: "voorbereiden", prep: { step: 0, done: {} }, live: { step: 0, done: {}, deel: {} } }; }
   /* Een stapnummer van deel A uit een stand van zeven stappen: stap 7 (Klaar) is nu stap 8. */
   const prepFromSeven = (n) => (n === 7 ? 8 : n);
   function loadParts() {
@@ -736,6 +1075,8 @@ footer.foot p { margin: .25rem 0; }
         fresh[key].step = step >= 0 && step <= last ? map(step) : 0;
         for (let n = 1; n <= last; n += 1) if (saved[key] && saved[key].done && saved[key].done[n] === true) fresh[key].done[map(n)] = true;
       }
+      /* De vinkjes binnen een lange stap van deel C: een naam per deel of per regel in Vercel. */
+      for (const [name, on] of Object.entries((saved.live && saved.live.deel) || {})) if (on === true && /^[a-z0-9_-]{1,80}$/.test(name)) fresh.live.deel[name] = true;
       return fresh;
     }
     /* Wie de oude voorbereidingspagina gebruikte, houdt zijn vinkjes en zijn halve pagina. */
@@ -1369,27 +1710,28 @@ footer.foot p { margin: .25rem 0; }
   }
 
   /* Een schermafbeelding met de kaders als HTML erbovenop, of een rustig kader als het plaatje er nog niet is. */
-  function shot(id) {
+  function shot(id, inScherm) {
     const screen = SCREENS.get(id);
     if (!screen) return null;
-    if (!screen.bestand) return shotTodo(screen);
+    const zonder = () => (inScherm ? (screen.tekening ? tekening(screen.tekening, screen.alt) : null) : shotTodo(screen));
+    if (!screen.bestand) return zonder();
     const kaders = Array.isArray(screen.kaders) ? screen.kaders : [];
     const img = h("img", { src: screen.bestand, alt: screen.alt || "", width: 1280, height: 800, decoding: "async" });
     const frame = h("div", { class: "shot-frame" }, img, kaders.map(kaderBox));
     const caption = h("figcaption", {},
-      kaders.length ? `Klik op: ${kaders.map((k) => k.label).join(", ")}. ` : "",
+      inScherm ? (kaders.some((k) => k.nr) ? "De nummers zijn die van de regels hierboven. " : "") : kaders.length ? `Klik op: ${kaders.map((k) => k.label).join(", ")}. ` : "",
       screen.standVan ? `Stand van ${longDate(screen.standVan)}. ` : "",
       screen.uitleg ? ext(screen.uitleg, "De officiële uitleg") : null,
       screen.uitleg ? ". " : "",
       h("a", { href: screen.bestand, target: "_blank", rel: "noopener" }, "Open groot"), ".");
     const figure = h("figure", { class: "shot", "data-scherm": id }, frame, caption);
-    img.addEventListener("error", () => figure.replaceWith(shotTodo(screen)));
+    img.addEventListener("error", () => { const anders = zonder(); if (anders) figure.replaceWith(anders); else figure.remove(); });
     return figure;
   }
   function kaderBox(k) {
     const n = (value) => Math.min(100, Math.max(0, Number(value) || 0));
-    const box = h("div", { class: `kader${n(k.y) < 12 ? " below" : ""}${n(k.x) > 55 ? " right" : ""}`, "aria-hidden": "true" },
-      k.label ? h("span", { class: "kader-label" }, k.label) : null);
+    const box = h("div", { class: k.nr ? `kader met-nr${n(k.x) < 9 ? " rand" : ""}` : `kader${n(k.y) < 12 ? " below" : ""}${n(k.x) > 55 ? " right" : ""}`, "aria-hidden": "true" },
+      k.nr ? h("span", { class: "kader-label" }, String(k.nr)) : k.label ? h("span", { class: "kader-label" }, k.label) : null);
     Object.assign(box.style, { left: `${n(k.x)}%`, top: `${n(k.y)}%`, width: `${n(k.b)}%`, height: `${n(k.h)}%` });
     return box;
   }
@@ -1400,6 +1742,121 @@ footer.foot p { margin: .25rem 0; }
       h("strong", {}, "Waar je klikt"),
       pad.length > 0 ? h("ol", {}, ...pad.map((stap) => h("li", {}, stap))) : h("span", {}, screen.alt || ""),
       screen.uitleg ? h("span", {}, ext(screen.uitleg, "Bekijk de officiële uitleg")) : null);
+  }
+
+  /*
+   * Een scherm van Vercel of Neon, veld voor veld. Bovenaan staat waar je bent, dan één handeling per
+   * regel, ook voor velden die je met rust laat, en onderaan waaraan je ziet dat het klopt. Elke regel
+   * begint met een vast werkwoord. Het beeld is een opname uit schermen.json, of een tekening zolang
+   * die er niet is; de nummers in het beeld zijn die van de regels.
+   *
+   *   scherm({ site: "vercel" of "neon", pad: ["Storage", ...], link, beeld: id of tekening,
+   *            doe: [[werkwoord, tekst, toelichting, { kopieer }], ...], klopt, anders })
+   */
+  const SITES = { vercel: "Vercel", neon: "Neon" };
+  const WERKWOORDEN = { "Klik": "", "Kopieer": "", "Vul in": "", "Kies": "", "Zet aan": "", "Zet uit": "uit", "Laat staan": "rust", "Wacht": "rust" };
+  const metOpmaak = (content) => (Array.isArray(content) ? content : [content]).flatMap((part) => (typeof part === "string" ? rich(part) : [part]));
+  /* Een adres van Vercel dat eerst naar je team en project vraagt en dan de juiste pagina opent. */
+  const vercelPagina = (pad, titel) => `https://vercel.com/d?to=${encodeURIComponent(pad)}&title=${encodeURIComponent(titel)}`;
+  const VERCEL = {
+    nieuw: "https://vercel.com/new",
+    opslag: vercelPagina("/[team]/~/stores", "Open Storage"),
+    variabelen: vercelPagina("/[team]/[project]/settings/environment-variables", "Open Environment Variables"),
+    deployments: vercelPagina("/[team]/[project]/deployments", "Open Deployments"),
+  };
+  function handeling([werkwoord, tekst, toelichting, extra]) {
+    const kopieer = extra && extra.kopieer;
+    let knop = null;
+    if (kopieer) {
+      const status = h("small", { class: "copy-status", role: "status" });
+      const code = h("code", {}, kopieer);
+      const button = h("button", { type: "button", class: "small kopieer" }, "Kopieer");
+      button.addEventListener("click", () => copyText(kopieer, code, button, status));
+      knop = [code, button, status];
+    }
+    return h("li", {}, h("span", { class: `werkwoord ${WERKWOORDEN[werkwoord] || ""}` }, werkwoord), " ",
+      h("div", {}, metOpmaak(tekst), knop, toelichting ? h("small", {}, metOpmaak(toelichting)) : null));
+  }
+  function scherm(o) {
+    const beeld = typeof o.beeld === "string" ? shot(o.beeld, true) : o.beeld ? tekening(o.beeld) : null;
+    return h("section", { class: "scherm", "data-site": o.site, "aria-label": `${SITES[o.site]}, ${o.pad.join(", ")}` },
+      h("p", { class: "scherm-waar" }, h("span", { class: `site ${o.site}` }, SITES[o.site]), " ", h("span", {}, o.pad.join(" › ")), " ",
+        o.link ? ext(o.link, "Open deze pagina") : null),
+      h("div", { class: "scherm-in" },
+        h("ol", { class: "handelingen" }, o.doe.filter(Boolean).map(handeling)),
+        beeld,
+        h("p", { class: "klopt" }, h("strong", {}, "Het klopt als "), metOpmaak(o.klopt)),
+        o.anders ? h("p", { class: "anders" }, h("strong", {}, "Ziet het er anders uit? "), metOpmaak(o.anders)) : null));
+  }
+  /* Een venster nagetekend uit gegevens: { site, titel, velden: [{ label, nr, tekst | vinkjes | rondjes }], knop }. */
+  function tekening(t0, alt) {
+    const vul = (text) => String(text).replace("{slug}", t(state.project.slug) || "jouw-tool");
+    const nummer = (nr) => (nr ? h("span", { class: "nr" }, String(nr)) : null);
+    const opties = (lijst, rond) => h("div", { class: "veld-opties" }, lijst.map(([naam, aan]) => h("span", { class: `optie${rond ? " rond" : ""}${aan ? " aan" : ""}` }, naam)));
+    const veld = (v) => h("div", { class: "veld" }, h("span", { class: "veld-naam" }, v.label),
+      v.vinkjes ? opties(v.vinkjes, false) : v.rondjes ? opties(v.rondjes, true) : h("div", { class: "veld-tekst" }, vul(v.tekst || "")),
+      nummer(v.nr));
+    return h("figure", { class: "tekening" },
+      h("div", { class: `venster ${t0.site}`, role: "img", "aria-label": alt || `Het venster ${t0.titel}, ingevuld zoals de regels hierboven zeggen.` },
+        h("p", { class: "venster-titel" }, t0.titel), t0.velden.map(veld),
+        t0.knop ? h("div", { class: "venster-knop" }, h("span", {}, t0.knop.tekst), nummer(t0.knop.nr)) : null),
+      h("figcaption", {}, "Nagetekend: zo staat het venster goed. De nummers zijn die van de regels."));
+  }
+  /* Een vinkje voor een deel van een stap. Bewaard naast de vinkjes van de stappen, los van "Deze stap is klaar". */
+  function deelVink(id, label, change) {
+    const input = h("input", { type: "checkbox", id: `deel-${id}` });
+    input.checked = Boolean(parts.live.deel[id]);
+    const box = h("div", { class: `deelvink${input.checked ? " aan" : ""}` }, input, h("label", { for: `deel-${id}` }, rich(label)));
+    input.addEventListener("change", () => {
+      if (input.checked) parts.live.deel[id] = true; else delete parts.live.deel[id];
+      box.classList.toggle("aan", input.checked);
+      saveParts();
+      if (change) change(input.checked);
+    });
+    return box;
+  }
+  /*
+   * De regels die je in Vercel maakt, één voor één. Een regel is { naam, waarde, uit, soort, waar,
+   * toelichting }: `waar` zijn de omgevingen, `soort` is Config of Secret. Vink je er een af, dan
+   * klapt hij dicht en gaat de volgende open.
+   */
+  const OMGEVINGEN = ["Production", "Preview", "Development"];
+  const omgevingen = (waar) => (waar.length === OMGEVINGEN.length ? "alle drie de omgevingen" : `alleen ${waar.join(" en ")}`);
+  const regelId = (r) => `var-${r.naam}-${r.waar.join("-")}`.toLowerCase();
+  function regelLijst(regels) {
+    const open = regels.findIndex((r) => !parts.live.deel[regelId(r)]);
+    const items = regels.map((r, i) => {
+      const id = regelId(r);
+      const details = h("details", { class: `regel${parts.live.deel[id] ? " aan" : ""}`, open: i === open },
+        h("summary", {}, h("code", {}, r.naam), " ", h("span", {}, omgevingen(r.waar)), " ", h("span", { class: "regel-soort" }, r.soort)),
+        h("div", { class: "regel-in" },
+          r.toelichting ? P(r.toelichting) : null,
+          scherm({ site: "vercel", pad: ["Environment Variables", "Add Environment Variable"], link: VERCEL.variabelen,
+            doe: [
+              ["Kies", `Type: **${r.soort}**`, r.soort === "Secret" ? "Een geheim: Vercel toont de waarde na het opslaan niet meer." : r.config],
+              ["Vul in", "Key: ", null, { kopieer: r.naam }],
+              ["Vul in", `Value: ${r.uit}`, "Zonder aanhalingstekens, en zonder lege regel erachter."],
+              ["Kies", `Environments: **${r.waar.join(", ")}**`, r.waar.length === 3 ? "Alle drie aangevinkt." : `Zet de andere uit: ${OMGEVINGEN.filter((naam) => !r.waar.includes(naam)).join(" en ")}.`],
+              ["Klik", "**Save**"],
+            ],
+            beeld: { site: "vercel", titel: "Add Environment Variable", velden: [
+              { label: "Type", nr: 1, rondjes: [["Config", r.soort === "Config"], ["Secret", r.soort === "Secret"]] },
+              { label: "Key", nr: 2, tekst: r.naam },
+              { label: "Value", nr: 3, tekst: r.waarde },
+              { label: "Environments", nr: 4, vinkjes: OMGEVINGEN.map((naam) => [naam, r.waar.includes(naam)]) },
+            ], knop: { tekst: "Save", nr: 5 } },
+            klopt: `\`${r.naam}\` in de lijst onder het formulier staat, met ${omgevingen(r.waar)} erbij.` }),
+          deelVink(id, "Deze regel staat in Vercel", (aan) => {
+            details.classList.toggle("aan", aan);
+            if (!aan) return;
+            details.open = false;
+            const next = items.find((el) => !el.classList.contains("aan"));
+            if (next) next.open = true;
+            (next || details).querySelector("summary").focus();
+          })));
+      return details;
+    });
+    return h("div", { class: "regels" }, items);
   }
 
   /* De zes vragen van je halve pagina vullen meteen de velden van deel B: je typt niets twee keer. */
@@ -1776,100 +2233,184 @@ footer.foot p { margin: .25rem 0; }
         ["Claude vraagt om een wachtwoord, een token of een verbindingsstring", "Plak nooit een geheim in de chat. Claude heeft alleen de naam van een variabele nodig; de waarde zet jij in Vercel (stap 5)."],
       ],
     }) },
-    { title: "Vercel: Add New Project, Neon onder Storage", nav: "Vercel en Neon", body: () => ({
-      lead: "Vercel zet je tool online en bouwt hem opnieuw bij elke wijziging. Neon is de database, en die maak je hier vanuit Vercel aan.",
-      doen: [
-        blokken(
-          blok("Importeer je repo",
-            ["Ga naar ", ext("https://vercel.com", "vercel.com"), " en log in met **Continue with GitHub**."],
-            "Klik **Add New**, **Project**. Klik bij je repo op **Import**.",
-            "Staat hij er niet: klik **Adjust GitHub App Permissions** en geef Vercel toegang tot precies die repo.",
-            shot("vercel-nieuw-project")),
-          blok("De eerste deploy",
-            "Framework: Next.js, dat herkent Vercel zelf. Environment Variables: nog niets. Klik **Deploy**.",
-            "De eerste deploy mag mislukken met een melding over `DATABASE_URL`: er is nog geen database. Ga gewoon door."),
-          blok("Maak de database",
-            "Open in je project het tabblad **Storage**, klik **Create Database** en kies **Neon**.",
-            "Regio: **Frankfurt (eu-central-1)**. Plan: gratis. Naam: de technische naam van je project.",
-            "Koppel hem aan alle drie de omgevingen: Development, Preview en Production.",
-            shot("vercel-storage-neon"),
-            ziet("onder **Settings, Environment Variables** nu `DATABASE_URL` en `DATABASE_URL_UNPOOLED`, beheerd door de koppeling met Neon.")),
-          blok("Controleer de regio",
-            "Controleer onder **Settings, Functions** dat de regio Frankfurt (fra1) is."),
-          blok("Maak alvast de branch seed",
-            "Open Neon via Vercel (Storage, je database, **Open in Neon**).",
-            "Kies **Branches**, **Create branch**: naam `seed`, parent de productiebranch. Een gewone branch, niet de optie voor alleen het schema.",
-            "Klik bij `seed` op de drie puntjes en kies **Set as default**.",
-            ziet("in Neon naast de productiebranch een lege branch `seed`, als default branch."),
-            uitleg("Waarom de branch seed",
-              "Je database is nu nog leeg, dus `seed` ook.",
-              "Uit `seed` komen later je dev-branch en elke preview, zodat daar nooit gegevens van je gebruikers in staan.")),
-        ),
-        h("p", { class: "hint" }, "De details: ", guideLink("03", "03-vercel.md"), " en ", guideLink("04", "04-neon.md"), ". De dev-branch en de rest van handleiding 04 doe je later, voor lokaal werken."),
-      ],
-      gelukt: [P("Het project staat in je Vercel-dashboard, en onder **Settings, Environment Variables** staan nu `DATABASE_URL` en `DATABASE_URL_UNPOOLED`, beheerd door de koppeling met Neon. In Neon staat naast de productiebranch een lege branch `seed`, als default branch.")],
-      misgaat: [
-        ["Mijn repo staat niet in de lijst", "Klik **Adjust GitHub App Permissions** en geef Vercel toegang tot de repo."],
-        ["Vercel vraagt om een creditcard", "Je zit in het aanmeldscherm van Pro. Ga terug en kies Hobby."],
-        ["De deploy is rood met een melding over DATABASE_URL", "Dat klopt nog: de database en de variabelen komen in deze stap en stap 5. In stap 6 bouwt Vercel opnieuw."],
-        ["Neon vraagt om een account", "Accepteer de voorwaarden in het venster van Vercel; dan maakt Vercel het account voor je."],
-        ["Ik ben `seed` vergeten, en mijn tool staat al online", "Maak hem dan niet meer vandaag. Op dag 2, deel B, stap 3 staat hoe het alsnog gaat, ook als er al gegevens in je tool staan."],
-      ],
-    }) },
+    { title: "Vercel en Neon: je project en je database", nav: "Vercel en Neon", body: () => {
+      const slug = t(state.project.slug) || "jouw-tool";
+      return {
+        lead: "Vercel zet je tool online en bouwt hem opnieuw bij elke wijziging. Neon is de database, en die maak je vanuit Vercel aan. Je doet het in drie delen, met een vinkje na elk deel.",
+        doen: [
+          note("Elk kader is één scherm. Werk de regels van boven naar beneden af. Staat er **Laat staan**, dan verander je daar niets. Ga pas naar het volgende kader als je ziet wat achter **Het klopt als** staat."),
+          H3("Deel 1. Vercel: zet je project klaar"),
+          scherm({ site: "vercel", pad: ["Nieuw project"], link: VERCEL.nieuw, beeld: "vercel-nieuw-project",
+            doe: [
+              ["Klik", "**Continue with GitHub**", "Alleen als Vercel vraagt om in te loggen."],
+              ["Klik", `**Import**, achter \`${slug}\``],
+              ["Laat staan", "Alles op het scherm dat volgt", "Vercel herkent Next.js zelf. Environment Variables blijft leeg: die zet je in stap 5."],
+              ["Klik", "**Deploy**"],
+            ],
+            klopt: "Vercel begint te bouwen. Wordt het rood met een melding over `DATABASE_URL`? Dat hoort zo, want er is nog geen database. Ga door met deel 2.",
+            anders: "Staat je repo niet in de lijst: klik **Adjust GitHub App Permissions** en geef Vercel toegang tot alleen deze repo." }),
+          deelVink("4-vercel", "Deel 1 is gelukt: mijn project staat in Vercel"),
+          H3("Deel 2. Neon: maak de database"),
+          P("Dit zijn vier vensters achter elkaar. Ga niet terug met de knop van je browser: Vercel vergeet dan wat je koos."),
+          scherm({ site: "vercel", pad: ["Storage"], link: VERCEL.opslag, beeld: "vercel-storage-neon",
+            doe: [
+              ["Klik", "**Create Database**"],
+              ["Kies", "**Neon**"],
+              ["Kies", "**Create New Neon Account**, en klik **Continue**", "Vraagt Vercel of je de voorwaarden accepteert: ja. Je Neon-account ontstaat vanzelf."],
+              ["Kies", "Bij **Choose Team**: het team waarin je project staat"],
+            ],
+            klopt: "je het venster **Configuration and Plan** ziet." }),
+          scherm({ site: "vercel", pad: ["Storage", "Neon", "Configuration and Plan"], beeld: "neon-configuratie",
+            doe: [
+              ["Kies", "Region: **Frankfurt (eu-central-1)**", "Kijk dit twee keer na. De regio van een database kun je later niet meer wijzigen."],
+              ["Zet uit", "**Auth**", "Dit staat standaard aan. Je tool heeft een eigen login en gebruikt dit niet."],
+              ["Laat staan", "**Realtime**: uit"],
+              ["Kies", "Installation Plan: het gratis plan (**Free**)"],
+              ["Klik", "**Continue**"],
+            ],
+            klopt: "je het venster **Confirmation** ziet, met Frankfurt als regio." }),
+          scherm({ site: "vercel", pad: ["Storage", "Neon", "Confirmation"], beeld: "neon-bevestigen",
+            doe: [
+              ["Vul in", "Resource Name: ", "De naam van je project. Zo herken je de database straks in Vercel en in Neon.", { kopieer: slug }],
+              ["Klik", "**Create**"],
+              ["Wacht", "Tot er staat: \"Your Neon database is ready to use\""],
+              ["Klik", "**Continue**"],
+            ],
+            klopt: "je het venster **Connect a Project** ziet." }),
+          scherm({ site: "vercel", pad: ["Storage", "Neon", "Connect a Project"], beeld: "neon-koppelen",
+            doe: [
+              ["Kies", `Project: \`${slug}\``],
+              ["Laat staan", "Environments: **Production** en **Preview** aan, **Development** uit", "Development is je laptop. Die krijgt op dag 2 een eigen database, zodat de sleutel van je echte database daar niet blijft staan."],
+              ["Zet aan", "**Preview**, onder Create database branch for deployment", "Zo krijgt een testversie een eigen database. **Production** blijft hier uit."],
+              ["Laat staan", "**Custom Prefix**: leeg"],
+              ["Laat staan", "**Sensitive**: aan"],
+              ["Klik", "**Connect**"],
+            ],
+            klopt: ["onder ", ext(VERCEL.variabelen, "Environment Variables"), " van je project nu `DATABASE_URL` en `DATABASE_URL_UNPOOLED` staan, met Production en Preview erbij. Neon zet er nog meer regels bij; die laat je allemaal staan."],
+            anders: "Zie je deze keuzes niet, of klikte je te snel door? Ga naar **Storage**, klik op je database, dan **Projects**, de drie puntjes achter je project, en **Update Project Connection**." }),
+          deelVink("4-database", "Deel 2 is gelukt: de database is gekoppeld aan mijn project"),
+          H3("Deel 3. Neon: maak de branch seed"),
+          P("Een branch in Neon is een eigen database naast je echte. Uit `seed` komen later de database van je laptop en die van elke testversie, zodat daar nooit gegevens van je gebruikers in staan."),
+          scherm({ site: "vercel", pad: ["Storage", slug], link: VERCEL.opslag, beeld: "neon-branches",
+            doe: [
+              ["Klik", `Je database, \`${slug}\``],
+              ["Klik", "**Open in Neon**", "Neon opent in een nieuw tabblad."],
+              ["Klik", "**Branches**, in het menu links"],
+              ["Klik", "**New branch**"],
+            ],
+            klopt: "het venster **Create new branch** opent." }),
+          scherm({ site: "neon", pad: ["Branches", "New branch"], beeld: "neon-nieuwe-branch",
+            doe: [
+              ["Vul in", "Name: ", null, { kopieer: "seed" }],
+              ["Zet uit", "**Automatically delete branch after**", "Dit staat standaard aan, op 1 dag. Laat je het aan, dan is `seed` morgen weg."],
+              ["Laat staan", "Parent branch: `production`", "Soms heet hij `main`. Dat is ook goed."],
+              ["Laat staan", "**Current data**", "Kies niet **Schema only**. Je database is nog leeg, dus `seed` ook."],
+              ["Klik", "**Create**"],
+            ],
+            klopt: "`seed` in de lijst onder **Branches** staat, zonder datum waarop hij verdwijnt.",
+            anders: "Zoek het veld dat de branch na een tijd verwijdert. Het kan ook **Auto-delete** heten, met een lijstje waarin **After 1 day** staat. Kies wat hem laat bestaan." }),
+          scherm({ site: "neon", pad: ["Branches", "seed"], beeld: "neon-default",
+            doe: [
+              ["Klik", "`seed`, in de lijst"],
+              ["Klik", "De drie puntjes, op de pagina van `seed`"],
+              ["Klik", "**Set as default**"],
+              ["Klik", "Nog een keer **Set as default**, om te bevestigen"],
+            ],
+            klopt: "`seed` in de lijst als default branch staat.",
+            anders: "Weigert Neon dit, dan staat automatisch verwijderen waarschijnlijk nog aan. Zet dat bij `seed` uit en probeer het opnieuw." }),
+          deelVink("4-seed", "Deel 3 is gelukt: `seed` bestaat en is de default branch"),
+          h("p", { class: "hint" }, "De achtergrond: ", guideLink("03", "03-vercel.md"), " en ", guideLink("04", "04-neon.md"), ". Wijkt een handleiding af van wat hier staat, volg dan de wizard. De dev-branch en de rest van handleiding 04 doe je op dag 2."),
+        ],
+        gelukt: [UL("Je project staat in Vercel.",
+          "Onder **Environment Variables** staan `DATABASE_URL` en `DATABASE_URL_UNPOOLED`, voor Production en Preview.",
+          "In Neon staat naast de productiebranch een branch `seed`: de default branch, zonder datum waarop hij verdwijnt.")],
+        misgaat: [
+          ["Vercel vraagt om een creditcard", "Je zit in het aanmeldscherm van Pro. Ga terug en kies Hobby."],
+          ["De deploy is rood met een melding over DATABASE_URL", "Dat klopt nog: de variabelen zijn pas compleet na stap 5. In stap 6 bouwt Vercel opnieuw."],
+          ["Ik koos een andere regio dan Frankfurt", "De regio is niet te wijzigen. Vul nog niets in je tool in en vraag wie je begeleidt: je maakt dan een nieuwe database in Frankfurt."],
+          ["Ik koppelde ook Development, of vergat Preview", "Ga naar **Storage**, je database, **Projects**, de drie puntjes achter je project, **Update Project Connection**, en zet de vinkjes goed."],
+          ["`seed` is weg", "Dan stond automatisch verwijderen nog aan. Staat je tool nog niet online, doe dan deel 3 opnieuw. Staat hij al online, wacht dan tot dag 2: in deel B, stap 3 staat hoe het alsnog gaat, ook als er al gegevens in je tool staan."],
+          ["Ik ben `seed` vergeten, en mijn tool staat al online", "Maak hem dan niet meer vandaag. Op dag 2, deel B, stap 3 staat hoe het alsnog gaat, ook als er al gegevens in je tool staan."],
+        ],
+      };
+    } },
     { title: "Zet de variabelen die Claude noemt", nav: "Variabelen", body: () => {
       const known = state.project.m365 === "yes" || state.project.m365 === "no";
-      const password = known && provider() === "password";
-      const entra = known && provider() === "entra";
+      const password = !known || provider() === "password";
+      const entra = !known || provider() === "entra";
+      /* Per geheim: de naam die de terminal erboven zet, het aantal bytes en de schrijfwijze. */
+      const geheimen = [
+        ["AUTH_SECRET voor Production", 32, "base64"],
+        ["AUTH_SECRET voor Preview", 32, "base64"],
+        ["AUTH_SECRET voor Development", 32, "base64"],
+        ["CRON_SECRET", 24, "hex"],
+        password ? ["MFA_SECRET_KEY", 32, "base64"] : null,
+      ].filter(Boolean);
+      const maak = `node -e "const g=(n,b,s)=>console.log('\\n'+n+'\\n'+require('crypto').randomBytes(b).toString(s));${geheimen.map(([naam, bytes, soort]) => `g('${naam}',${bytes},'${soort}')`).join(";")}"`;
+      const uitTerminal = (naam) => ({ uit: `de regel onder **${naam}** in de terminal`, waarde: `de regel onder "${naam}"` });
+      const uitEntra = (wat, waarde) => ({ uit: wat, waarde });
+      const alleen = (soort) => (known ? "" : ` Alleen bij inloggen met ${soort}.`);
+      const regels = [
+        { naam: "AUTH_SECRET", soort: "Secret", waar: ["Production"], ...uitTerminal("AUTH_SECRET voor Production") },
+        { naam: "AUTH_SECRET", soort: "Secret", waar: ["Preview"], ...uitTerminal("AUTH_SECRET voor Preview"), toelichting: "Dezelfde naam als de vorige regel, met een andere waarde. Dat mag, want de omgeving is anders." },
+        { naam: "AUTH_SECRET", soort: "Config", waar: ["Development"], ...uitTerminal("AUTH_SECRET voor Development"), config: "Je laptop haalt deze waarde op dag 2 op. Bij een Secret kan dat niet." },
+        { naam: "CRON_SECRET", soort: "Secret", waar: ["Production"], ...uitTerminal("CRON_SECRET") },
+        password ? { naam: "MFA_SECRET_KEY", soort: "Secret", waar: ["Production", "Preview"], ...uitTerminal("MFA_SECRET_KEY"), toelichting: `Eén regel met twee omgevingen, want de waarde moet in allebei gelijk zijn.${alleen("een wachtwoord")}` } : null,
+        { naam: "PRODUCTION_DB_ENDPOINT", soort: "Config", waar: OMGEVINGEN, uit: "het endpoint-id dat je net in Neon kopieerde", waarde: "ep-woord-woord-a1b2c3d4", config: "Dit is geen geheim." },
+        entra ? { naam: "AUTH_MICROSOFT_ENTRA_ID_ID", soort: "Config", waar: OMGEVINGEN, ...uitEntra("de **Application (client) ID** uit de app-registratie", "de Application (client) ID"), config: "Dit is geen geheim.", toelichting: `De app-registratie maak je met handleiding 05.${alleen("Microsoft")}` } : null,
+        entra ? { naam: "AUTH_MICROSOFT_ENTRA_ID_SECRET", soort: "Secret", waar: OMGEVINGEN, ...uitEntra("de **Value** van het client secret, niet de Secret ID", "de Value van het client secret"), toelichting: alleen("Microsoft").trim() } : null,
+        entra ? { naam: "AUTH_MICROSOFT_ENTRA_ID_ISSUER", soort: "Config", waar: OMGEVINGEN, ...uitEntra("`https://login.microsoftonline.com/<tenant-id>/v2.0`, met jouw **Directory (tenant) ID** erin", "https://login.microsoftonline.com/<tenant-id>/v2.0"), config: "Dit is geen geheim.", toelichting: `Zonder deze waarde, of met \`common\` erin, start je tool niet: anders zou elk Microsoft-account kunnen inloggen.${alleen("Microsoft")}` } : null,
+      ].filter(Boolean);
+      const telwoord = ["nul", "één", "twee", "drie", "vier", "vijf", "zes", "zeven", "acht", "negen"];
       return {
-        lead: "Claude noemt de namen. De waarden komen alleen van jou, en alleen in Vercel: nooit in de chat.",
+        lead: "Je tool heeft een paar instellingen nodig die niet in de code staan. De waarden maak je zelf en zet je alleen in Vercel: nooit in de chat.",
         doen: [
-          blokken(
-            blok("Pak de lijst erbij",
-              "Pak de oplevering van Claude uit stap 3 erbij: daar staat de lijst met variabelen.",
-              "Kwijt? Vraag het Claude:",
-              opdracht({ plek: "claude", tekst: "Laat de lijst met variabelen voor Vercel nog eens zien, met per variabele de omgevingen. Alleen de namen, geen waarden." })),
-            blok("Open de variabelen in Vercel",
-              "Ga in Vercel naar je project, **Settings, Environment Variables**.",
-              shot("vercel-variabelen")),
-            blok("Vul elke naam in",
-              "**Key** exact zoals Claude hem noemt.",
-              "**Value** zonder aanhalingstekens en zonder lege regel erachter.",
-              "Kies de omgevingen die de lijst noemt.",
-              "Zet **Sensitive** aan bij elk geheim (de waarden die je hieronder zelf maakt, en het secret van Microsoft) voor Production en Preview.",
-              "Laat `DATABASE_URL` en `DATABASE_URL_UNPOOLED` met rust: die zijn van de koppeling met Neon."),
-          ),
-          H3("De vaste namen, en hoe je de waarde maakt"),
-          blokken(
-            blok("Geheimen die je zelf maakt",
-              "`AUTH_SECRET`: twee verschillende waarden. Maak ze met de opdracht hieronder, twee keer: de eerste voor Production, de tweede voor Preview en Development samen.",
-              opdracht({ plek: "terminal", label: "In de terminal van VS Code, twee keer", tekst: "node -e \"console.log(require('crypto').randomBytes(32).toString('base64'))\"",
-                waar: "De map maakt niet uit.",
-                waarom: "Je maakt een geheim zelf, op je eigen laptop, zodat het nooit in de chat met Claude komt. Vraag Claude dus niet om deze waarde." }),
-              "De terminal toont één regel willekeurige tekens: dat is de waarde. Selecteer die regel met de muis, kies met de rechtermuisknop **Copy**, en plak hem in Vercel bij **Value**. Daarna de opdracht nog een keer, voor de tweede regel in Vercel.",
-              "`CRON_SECRET`: alleen Production, op dezelfde manier gemaakt met:",
-              opdracht({ plek: "terminal", tekst: "node -e \"console.log(require('crypto').randomBytes(24).toString('hex'))\"" }),
-              password || !known ? "`MFA_SECRET_KEY`, alleen bij de wachtwoordlogin: maak hem zoals `AUTH_SECRET`, met dezelfde waarde in Production en Preview." : null),
-            blok("Het endpoint van productie",
-              "`PRODUCTION_DB_ENDPOINT`: voor alle drie de omgevingen (Production, Preview en Development).",
-              "Het endpoint-id van de productiebranch in Neon, iets als `ep-woord-woord-a1b2c3d4`; dit is geen geheim.",
-              "Open Neon via Vercel (Storage, je database, Open in Neon) en kijk bij de productiebranch, niet bij `seed`."),
-            entra || !known ? blok("Bij inloggen met Microsoft",
-              "`AUTH_MICROSOFT_ENTRA_ID_ID`, `AUTH_MICROSOFT_ENTRA_ID_SECRET` en `AUTH_MICROSOFT_ENTRA_ID_ISSUER`, alleen bij inloggen met Microsoft: uit de app-registratie van handleiding 05.",
-              "De issuer is verplicht en noemt de tenant van je eigen organisatie, zoals `https://login.microsoftonline.com/<tenant-id>/v2.0`.",
-              "Zonder die waarde, of met `common` erin, start je tool niet: anders zou elk Microsoft-account kunnen inloggen.") : null,
-            blok("Vandaag nog niet",
-              "`DATABASE_URL_APP` en `DATABASE_URL_OWNER` staan ook in de lijst van Claude, maar die zet je vandaag niet.",
-              "De eerste komt na je eerste deploy, als je tool met een eigen rol op de database inlogt (handleiding 04, \"De rol van de app op productie\"; op dag 2 doe je dat).",
-              "De tweede is er alleen voor als je ooit het wachtwoord van de database wisselt (handleiding 30)."),
-          ),
-          h("p", { class: "hint" }, "De volledige tabel per omgeving: ", guideLink("06", "06-variabelen-in-vercel.md"), "."),
+          H3("1. Maak de geheimen"),
+          P(`Eén opdracht maakt er ${telwoord[geheimen.length]}. Boven elke waarde staat waar hij voor is.`),
+          opdracht({ plek: "terminal", label: "In de terminal van VS Code, één keer", tekst: maak,
+            waar: "De map maakt niet uit.",
+            waarom: "Je maakt een geheim zelf, op je eigen laptop, zodat het nooit in de chat met Claude komt. Vraag Claude dus niet om deze waarden." }),
+          P("Laat de terminal openstaan tot alles in Vercel staat. Een waarde kopiëren: selecteer met de muis alleen de regel met tekens, niet de naam erboven, en kies met de rechtermuisknop **Copy**."),
+          H3("2. Haal het endpoint-id op"),
+          P("Dit is het adres van je echte database. Je tool gebruikt het als controle, zodat een testversie nooit in je echte database schrijft."),
+          scherm({ site: "neon", pad: ["Postgres database", "Computes"], beeld: "neon-computes",
+            doe: [
+              ["Klik", ["In Vercel: ", ext(VERCEL.opslag, "Storage"), ", je database, **Open in Neon**"], "Staat Neon nog open van stap 4, dan kun je daar verder."],
+              ["Kies", "De branch `production`, bovenaan het menu links", "Soms heet hij `main`. Kies niet `seed`."],
+              ["Klik", "**Postgres database**, dan **Computes**"],
+              ["Kopieer", "De waarde achter **Endpoint ID**"],
+            ],
+            klopt: "de waarde met `ep-` begint en er geen `-pooler` in staat." }),
+          H3(known ? `3. Maak ${telwoord[regels.length]} regels in Vercel` : "3. Maak de regels in Vercel"),
+          scherm({ site: "vercel", pad: [t(state.project.slug) || "jouw-tool", "Environment Variables"], link: VERCEL.variabelen, beeld: "vercel-variabelen",
+            doe: [
+              ["Klik", "**Environment Variables**, in het menu links"],
+              ["Laat staan", "Alle regels die er al staan", "Die zijn van de koppeling met Neon, zoals `DATABASE_URL` en `DATABASE_URL_UNPOOLED`."],
+              ["Klik", "**Add Environment Variable**"],
+            ],
+            klopt: "je een formulier ziet met Type, Key, Value en Environments.",
+            anders: "Zie je een schakelaar **Sensitive** in plaats van Type: aan is Secret, uit is Config." }),
+          P("Werk nu de regels hieronder af, één voor één. Vink je een regel af, dan gaat de volgende open."),
+          known ? null : note("In deel B is nog niet gekozen hoe mensen inloggen. Daarom staan hier de regels voor allebei: `MFA_SECRET_KEY` hoort bij inloggen met een wachtwoord, de drie regels met `MICROSOFT` bij inloggen met Microsoft. Sla over wat niet bij jou past.", "warn"),
+          regelLijst(regels),
+          P("Sluit de terminal als alle regels in Vercel staan: de geheimen zijn dan nergens anders meer te zien."),
+          H3("4. Leg de lijst van Claude ernaast"),
+          P("Claude noemde in stap 3 de variabelen voor jouw tool. Noemt Claude er meer, bijvoorbeeld voor mail of bestanden, zet die dan op dezelfde manier: een geheim is Type Secret, de rest is Config."),
+          opdracht({ plek: "claude", tekst: "Laat de lijst met variabelen voor Vercel nog eens zien, met per variabele de omgevingen. Alleen de namen, geen waarden." }),
+          uitleg("Wat je vandaag overslaat",
+            "`APP_ENV`, `AUTH_DEV_LOGIN` en `SEED_TARGET` horen alleen op je laptop. Zet ze nooit in Vercel.",
+            "`DATABASE_URL_APP` en `DATABASE_URL_OWNER` staan ook in de lijst van Claude, maar die zet je vandaag niet.",
+            "De eerste komt op dag 2, als je tool met een eigen rol op de database inlogt (handleiding 04). De tweede is er alleen voor als je ooit het wachtwoord van de database wisselt (handleiding 30)."),
+          h("p", { class: "hint" }, "De achtergrond per variabele: ", guideLink("06", "06-variabelen-in-vercel.md"), entra ? [", en ", guideLink("05", "05-entra.md"), " voor inloggen met Microsoft"] : null, ". Wijkt een handleiding af van wat hier staat, volg dan de wizard."),
           dag2("Op dag 2 krijgt je laptop een eigen database, zodat een test je echte gegevens nooit raakt.", "devprod"),
         ],
-        gelukt: [P("Elke naam uit de lijst van Claude staat in Vercel, behalve wat \"alleen lokaal\" heet (`APP_ENV`, `AUTH_DEV_LOGIN`, `SEED_TARGET`) en de twee voor later (`DATABASE_URL_APP`, `DATABASE_URL_OWNER`). `AUTH_SECRET` staat er twee keer: één regel voor Production, één voor Preview en Development.")],
+        gelukt: [P(`${known ? `Alle ${telwoord[regels.length]} regels` : "Alle regels die bij jouw manier van inloggen horen,"} staan in Vercel, naast de regels die Neon zelf maakte. \`AUTH_SECRET\` staat er drie keer, elke keer met één omgeving.`)],
         misgaat: [
-          ["Ik weet niet welke omgeving ik moet kiezen", ["De tabel in ", guideLink("06", "06-variabelen-in-vercel.md"), " zegt het per variabele."]],
           ["Een fout met \"invalid URL\" of een \\n erin", "Er is een lege regel of een aanhalingsteken meegekopieerd in de Value. Plak de waarde opnieuw."],
-          ["Sensitive kan niet aan voor Development", "Dat klopt: Vercel staat het alleen toe voor Production en Preview."],
+          ["Ik kan een waarde niet meer teruglezen", "Dat klopt bij een Secret. Twijfel je of hij goed is, maak dan een nieuwe waarde en zet die erin."],
+          ["Ik koos het verkeerde Type", "Een Secret kun je niet omzetten naar Config. Verwijder alleen deze regel en maak hem opnieuw. Blijf van de regels van Neon af."],
+          ["Vercel zegt dat de naam al bestaat", "Er staat al een regel met dezelfde naam voor dezelfde omgeving. Kijk welke omgevingen erbij staan: elke omgeving mag maar één keer voorkomen."],
+          ["De terminal is dicht, en ik was nog niet klaar", "Draai de opdracht opnieuw. Je krijgt nieuwe waarden: gebruik die voor de regels die nog ontbreken. Wat al in Vercel staat, blijft goed."],
           ["Ik heb per ongeluk een geheim in de chat geplakt", "Maak een nieuwe waarde en zet die in Vercel. De oude geldt als gelekt."],
         ],
       };
@@ -1889,19 +2430,34 @@ footer.foot p { margin: .25rem 0; }
             uitleg("Vandaag rechtstreeks op main",
               "Vandaag werk je rechtstreeks op `main`. Dat mag zolang je alleen aan het project werkt en er nog geen echte gebruikers zijn.",
               "Vanaf stap 8 ga je via `release/next`.")),
-          blok("Vercel bouwt nu vanzelf",
-            "Dat duurt een paar minuten. Het bouwen zet ook de tabellen in de database."),
-          blok("Open je tool",
-            "Open in Vercel je project. Staat de deploy op **Ready**, klik dan op het adres onder **Domains**.",
-            ziet("het inlogscherm met de naam van je tool. De versie staat bewust niet op dit openbare scherm; die zie je na het inloggen linksonder in de rail.")),
+          blok("Vercel bouwt, en jij opent je tool",
+            "Vercel begint vanzelf zodra je gesynct hebt. Het bouwen zet ook de tabellen in de database.",
+            scherm({ site: "vercel", pad: [t(state.project.slug) || "jouw-tool", "Deployments"], link: VERCEL.deployments, beeld: "vercel-deployments",
+              doe: [
+                ["Wacht", "Tot bij de bovenste regel **Ready** staat", "Dat duurt een paar minuten."],
+                ["Klik", "De bovenste regel"],
+                ["Klik", "Het adres onder **Domains**"],
+              ],
+              klopt: "je het inlogscherm ziet, met de naam van je tool. De versie staat bewust niet op dit openbare scherm; die zie je na het inloggen linksonder in de rail.",
+              anders: "Staat er **Error**: klik op de regel, lees de laatste regels van de build-log en kijk onderaan bij \"Als het misgaat\"." })),
         ),
+        uitleg("Opnieuw bouwen, nadat je een variabele veranderde",
+          "Een variabele geldt pas na een nieuwe deploy. Die start je zo, zonder iets aan de code te veranderen.",
+          scherm({ site: "vercel", pad: [t(state.project.slug) || "jouw-tool", "Deployments"], link: VERCEL.deployments,
+            doe: [
+              ["Klik", "De drie puntjes achter de bovenste regel"],
+              ["Klik", "**Redeploy**"],
+              ["Laat staan", "De keuze over **Build Cache**"],
+              ["Klik", "Nog een keer **Redeploy**, om te bevestigen"],
+            ],
+            klopt: "er bovenaan een nieuwe regel bij komt die aan het bouwen is." })),
         h("p", { class: "hint" }, "De details en de rooktest: ", guideLink("08", "08-eerste-deploy-en-rooktest.md"), "."),
       ],
       gelukt: [P(`De deploy is groen (Ready) en je adres, iets als \`${t(state.project.slug) || "jouw-tool"}.vercel.app\`, toont het inlogscherm met de naam van je tool.`)],
       misgaat: [
-        ["De bouw faalt op `pnpm db:deploy`", "Er ontbreekt een variabele (stap 5), of de database is niet gekoppeld (stap 4). Zet het goed en klik in Vercel bij de deploy op **Redeploy**."],
-        ["De bouw meldt dat de database naar een ander endpoint wijst dan productie", "`PRODUCTION_DB_ENDPOINT` is niet het endpoint-id van je productiebranch. De controle hield de bouw met opzet tegen. Kijk in Neon bij de productiebranch, zet de juiste waarde in Vercel (stap 5) en klik **Redeploy**."],
-        ["Een variabele die ik net zette, doet niets", "Een variabele geldt pas na een nieuwe deploy: **Deployments**, de laatste, **Redeploy**."],
+        ["De bouw faalt op `pnpm db:deploy`", "Er ontbreekt een variabele (stap 5), of de database is niet gekoppeld (stap 4). Zet het goed en volg dan \"Opnieuw bouwen\" hierboven."],
+        ["De bouw meldt dat de database naar een ander endpoint wijst dan productie", "`PRODUCTION_DB_ENDPOINT` is niet het endpoint-id van je productiebranch. De controle hield de bouw met opzet tegen. Haal het endpoint-id opnieuw op (stap 5, onder 2), zet het in Vercel en volg dan \"Opnieuw bouwen\" hierboven."],
+        ["Een variabele die ik net zette, doet niets", "Een variabele geldt pas na een nieuwe deploy. Volg \"Opnieuw bouwen\" hierboven."],
         ["Na het inloggen toont de rail een oude versie", "De bouw loopt nog, of de browser toont een oude kopie. Wacht even en ververs de pagina."],
         ["De bouw faalt met een andere melding", "Kopieer de melding uit de build-log van Vercel en geef hem aan Claude."],
       ],
@@ -1915,8 +2471,16 @@ footer.foot p { margin: .25rem 0; }
           entra ? h("p", { class: "note" }, "Je koos in deel B voor inloggen met Microsoft. Dan maak je geen account aan, maar registreert een beheerder van de tenant de app en wijst rollen toe: volg ", guideLink("05", "05-entra.md"), " en daarna 11. De stappen hieronder gelden voor de wachtwoordlogin.") : null,
           blokken(
             blok("Kopieer de verbindingsstring",
-              "Open Neon via Vercel (Storage, je database, Open in Neon).",
-              "Kies de **productiebranch** en kopieer onder **Connect** de verbindingsstring.",
+              scherm({ site: "neon", pad: ["De branch production", "Connect"], beeld: "neon-connect",
+                doe: [
+                  ["Klik", ["In Vercel: ", ext(VERCEL.opslag, "Storage"), ", je database, **Open in Neon**"]],
+                  ["Kies", "De branch `production`, bovenaan het menu links", "Soms heet hij `main`. Kies niet `seed`: dan maak je je account op de verkeerde plek."],
+                  ["Klik", "**Connect**"],
+                  ["Laat staan", "**Compute**, **Database** en **Role**"],
+                  ["Laat staan", "**Connection pooling**: aan"],
+                  ["Klik", "**Copy snippet**", "De verbindingsstring staat nu op je klembord, met het wachtwoord erin."],
+                ],
+                klopt: "boven in het venster bij **Branch** de naam `production` (of `main`) staat, en niet `seed`." }),
               note("De verbindingsstring is de sleutel van je echte database. Hij gaat alleen in het bestand hieronder, op je eigen laptop, en nooit in het Claude-paneel.", "warn")),
             blok("Maak een tijdelijk bestand",
               "Klik in VS Code links in de lijst met bestanden met de rechtermuisknop op een lege plek, onder het laatste bestand, en kies **New File**. Typ als naam `.env.eerste-account`, met de punt vooraan, en druk op Enter.",
@@ -1957,11 +2521,11 @@ footer.foot p { margin: .25rem 0; }
     { title: "Vanaf nu: werken via release/next", nav: "Vanaf nu", body: () => ({
       lead: "Je tool staat online. Elke volgende ronde ga je eerst naar een vaste testomgeving, en pas daarna live.",
       doen: [
-        P("**Eén keer vooraf.** De testomgeving werkt pas goed met drie instellingen. Op dag 2 doe je dit stap voor stap."),
+        P("**Eén keer vooraf.** De testomgeving vraagt drie instellingen. Twee ervan deed je al in stap 4; de laatste doe je op dag 2, stap voor stap."),
         uitleg("De drie instellingen",
-          UL("Vercel bouwt alleen `main` en `release/next` (handleiding 03, stap 5).",
-            "Neon maakt voor elke preview een eigen database (handleiding 04).",
-            "Die database komt uit de branch `seed` uit stap 4, niet uit je echte database."),
+          UL("Neon maakt voor elke preview een eigen database. Dat zette je aan in stap 4, deel 2 (**Preview**, onder Create database branch for deployment).",
+            "Die database komt uit de branch `seed`, niet uit je echte database. Dat regelde je in stap 4, deel 3.",
+            "Vercel bouwt alleen `main` en `release/next` (handleiding 03, stap 5). Deze doe je op dag 2."),
           "`seed` is nu nog leeg: je vult hem bij het lokaal werken, net als je dev-branch (handleiding 07 en 09), en pas daarna kun je op een preview inloggen."),
         blokken(
           blok("Begin op een verse main",
@@ -2001,7 +2565,7 @@ footer.foot p { margin: .25rem 0; }
       gelukt: [P("Elke ronde heeft een pull request met een groene CI en een groene check van Vercel, en na het mergen toont je tool de nieuwe versie.")],
       misgaat: [
         ["Na Publish Branch bouwt Vercel niets", "De branch heet niet precies `release/next`: Vercel bouwt alleen die en `main`."],
-        ["De eerste build van `release/next` faalt en noemt `PRODUCTION_DB_ENDPOINT` of de productiebranch", "De preview had nog geen eigen database: de instelling in Neon staat nog niet aan, of de pull request was er nog niet. De controle hield het tegen en je live tool is niet geraakt. Zet de instellingen van \"Eén keer vooraf\", open de pull request en klik in Vercel bij die deployment op **Redeploy**."],
+        ["De eerste build van `release/next` faalt en noemt `PRODUCTION_DB_ENDPOINT` of de productiebranch", "De preview had nog geen eigen database: de instelling in Neon staat nog niet aan, of de pull request was er nog niet. De controle hield het tegen en je live tool is niet geraakt. Ga naar **Storage**, je database, **Projects**, de drie puntjes achter je project, **Update Project Connection**, en zet **Preview** aan onder Create database branch for deployment. Open de pull request en klik in Vercel bij die deployment op **Redeploy**."],
         ["Ik kan op de preview niet inloggen", "De preview heeft een eigen database uit `seed`, zonder de accounts van je live tool. Met Microsoft werkt inloggen zoals altijd, zodra `seed` gevuld is: je account ontstaat op de preview bij je eerste inlog. Met de wachtwoordlogin bestaat er op een preview geen enkel account met een wachtwoord, tot je er één keer een aanmaakt op `seed`, bij het vullen: terwijl `.env.local` op `seed` wijst `pnpm invite -- <adres> \"<naam>\" <rol>`, de koppeling lokaal openen en een wachtwoord kiezen (handleiding 09). Die weg is nog niet op een echte database geprobeerd: lukt het niet, vraag wie je begeleidt."],
         ["Create new branch zegt dat `release/next` al bestaat", "De vorige ronde is niet opgeruimd. Doe eerst stap 8, dan stap 1."],
         ["De pull request heeft een conflict met `main`", "Vraag Claude om het conflict op te lossen; jij commit daarna."],
@@ -2931,16 +3495,16 @@ footer.foot p { margin: .25rem 0; }
       box(false, vercelLine()),
       box(false, "Deployment Protection aan voor previews."),
       box(false, "Bij Vercel staat één eigen firewallregel: een rem per adres op het versturen naar het inlogscherm, eerst op alleen loggen. En je weet waar in de Firewall de noodknop tegen een aanval zit."),
-      box(false, "De variabelen gezet (handleiding 06), met Sensitive aan bij elk geheim."),
+      box(false, "De variabelen gezet (handleiding 06): een geheim is Type Secret, de waarden voor Development en wat niet geheim is Type Config."),
       "", "## Neon (handleiding 04)", "",
       box(false, "Een project in Frankfurt, gratis plan tot het niet meer past."),
-      box(false, "Een branch `seed`, een gewone branch van de productiebranch, gemaakt toen die nog leeg was, en ingesteld als default branch: de dev-branch en elke preview komen daaruit, zonder gegevens van gebruikers (handleiding 04 en 09)."),
+      box(false, "Een branch `seed`, een gewone branch van de productiebranch, gemaakt toen die nog leeg was, zonder automatisch verwijderen, en ingesteld als default branch: de dev-branch en elke preview komen daaruit, zonder gegevens van gebruikers (handleiding 04 en 09)."),
       box(false, "Een dev-branch naast de productiebranch; preview-branches per pull request aan."),
       box(false, "`PRODUCTION_DB_ENDPOINT` in Vercel voor alle drie de omgevingen, zodat een preview nooit op productie migreert en een productiedeploy nergens anders."),
       box(false, "Scale to zero en autosuspend op de kortste tijd; history retention op wat je nodig hebt."),
       box(false, "Je weet waar het herstelpunt (PITR) staat en hoe lang het terugkijkt (op het gratis plan hoogstens zes uur)."),
       box(false, "Er staat een tweede kopie van de database buiten Neon, en het terugzetten is één keer geprobeerd, met de duur erbij. Zonder dat is de tool niet klaar voor echte gegevens."),
-      box(false, "De Data API staat uit op elke branch; de productiebranch staat op Set as protected."),
+      box(false, "De Data API staat uit op elke branch. Op een betaald plan van Neon staat de productiebranch op Set as protected; op het gratis plan bestaat die knop niet."),
       box(false, "Na de eerste deploy: de inlogrol van de app op productie en `DATABASE_URL_APP` op Production, met de controle in `pg_stat_activity` (handleiding 04)."),
       box(false, "Het wachtwoord van de eigenaar draai je via `DATABASE_URL_OWNER`, nooit met Rotate secrets (handleiding 30)."), "");
     if (entra) {

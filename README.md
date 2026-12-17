@@ -156,6 +156,15 @@ dreigingsmodel in tien minuten" voor, vóór de lijst: wat je beschermt, wie sch
 leest, en drie scenario's in volgorde, met een verzonnen voorbeeld. Dat blok werkt pas als de
 deelnemer op template 1.12.0 of hoger staat; de stap noemt dat onder "Als het misgaat".
 
+- **Vercel en Neon, veld voor veld.** In deel C van dag 1 is elk scherm van Vercel of Neon één blok
+  (`scherm()` in `index.html`): waar je bent, één handeling per regel met een vast werkwoord, ook
+  "Laat staan" voor wat je niet aanraakt, het beeld met dezelfde nummers, en "Het klopt als". De
+  namen van knoppen staan er letterlijk, in het Engels. Stap 4 heeft een vinkje per deel, stap 5 een
+  ingevuld formulier per regel in Vercel. Drie keuzes wijken af van handleiding 04 en 06 van
+  template 1.15.1: Neon wordt niet aan Development gekoppeld (de sleutel van productie komt zo niet op
+  een laptop), automatisch verwijderen gaat uit bij `seed` (Neon zet het standaard op een dag), en een
+  geheim is Type Secret, met Config voor Development. De wizard zegt daarom dat hij voorgaat. Zijn de
+  handleidingen bijgewerkt, haal die zin dan weg.
 - **Dev en prod zonder gegevens van gebruikers.** Een preview en de dev-branch komen uit een
   Neon-branch `seed`, de default branch van het project, niet meer uit productie. Bij een nieuw
   project (dag 1, deel C, stap 4) is `seed` een gewone branch van de nog lege productiebranch, die
@@ -267,8 +276,10 @@ Intelligence op het welkom, het vierkante sublogo als favicon. De lettertypes st
 Elke stap in deel A en C van dag 1 kan schermafbeeldingen tonen. De plaatjes staan in `wizard/img/`
 (WebP, 1280 breed), beschreven in `wizard/schermen.json`: per scherm `id`, `opname` (openbaar,
 ingelogd of handmatig), `bestand`, `alt`, `standVan`, `uitleg` (de officiële documentatie) en
-`kaders`. Een kader is `{ x, y, b, h, label }` in procenten van het beeld. Zonder plaatje staat er
-een kader "Waar je klikt" met het klikpad uit het veld `klikpad` en de officiële uitleg.
+`kaders`. Een kader is `{ x, y, b, h, label }` in procenten van het beeld, met bij Vercel en Neon ook
+`nr`: het nummer van de regel in de wizard. Zonder plaatje staat er een kader "Waar je klikt" met het
+klikpad uit het veld `klikpad` en de officiële uitleg. Bij Vercel en Neon staat er dan de `tekening`:
+het venster nagetekend, met dezelfde nummers.
 
 Vanaf `file://` mag een pagina geen `fetch` doen, daarom staat `schermen.json` ook ingebed in
 `index.html`. `schermen.json` is de bron; na een wijziging met de hand bed je hem opnieuw in:
@@ -284,8 +295,11 @@ Opnemen gaat met Playwright, vanuit de hoofdmap:
 browser op de aanmeldpagina, dat scherm houdt zijn klikpad. `ingelogd` neemt de schermen achter de
 login op. Het browserprofiel staat in een map **buiten de repo**, want daar staan de cookies; het
 script weigert een map binnen de repo. Log in met een **testaccount**; het script typt nooit een
-wachtwoord. Het verbergt avatars en vervangt e-mailadressen in beeld, maar niet alles: **bekijk elke
-opname voordat je hem commit**. De VS Code-schermen (`opname: handmatig`) maak je met de hand.
+wachtwoord. Bij de vensters van Neon klik je zelf: het script zegt waar je heen gaat, wacht op Enter en
+neemt het scherm dan op. Noemt het verslag een veld "niet gevonden", dan heet dat veld op het scherm
+anders dan in de wizard: pas de tekst van de stap aan. Het script verbergt avatars en vervangt
+e-mailadressen, verbindingsstrings en endpoint-id's in beeld, maar niet alles: **bekijk elke opname
+voordat je hem commit**. De VS Code-schermen (`opname: handmatig`) maak je met de hand.
 
 ## Feedback
 

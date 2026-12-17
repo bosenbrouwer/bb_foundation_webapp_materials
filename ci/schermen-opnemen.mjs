@@ -11,6 +11,9 @@
  *       De schermen achter een login. Het browserprofiel staat in een map buiten de repo; de eerste
  *       keer log je daar zelf in met een testaccount, daarna onthoudt het profiel dat. Het script
  *       typt nooit een wachtwoord en schrijft geen tokens of cookies weg.
+ *       Bij de vensters van Neon en Vercel klik jij zelf: het script zegt waar je heen gaat, wacht op
+ *       Enter en neemt het scherm dan op. Elk kader krijgt het nummer van de regel in de wizard. Vindt
+ *       het een veld niet, dan noemt het verslag de naam: die heet op het scherm dus anders.
  *
  *   node ci/schermen-opnemen.mjs inbedden
  *       Alleen wizard/schermen.json opnieuw in wizard/index.html zetten, na een wijziging met de hand.
@@ -95,6 +98,11 @@ const PUBLIC = [
   },
 ];
 
+/* Een knop of een veld op zijn letterlijke naam, met het nummer van de regel in de wizard. */
+const letterlijk = (naam) => new RegExp(`^\\s*${naam.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*$`, "i");
+const knop = (nr, naam) => ({ nr, label: naam, find: (page) => page.getByRole("button", { name: letterlijk(naam) }).or(page.getByRole("link", { name: letterlijk(naam) })).first() });
+const veld = (nr, naam) => ({ nr, label: naam, find: (page) => page.getByText(letterlijk(naam)).first(), anders: (page) => page.getByText(naam).first() });
+
 /* Achter de login. De adressen hangen af van het team en het project van de opname. */
 function privateScreens(team, project, repo) {
   return [
@@ -106,20 +114,70 @@ function privateScreens(team, project, repo) {
     {
       id: "vercel-nieuw-project",
       url: "https://vercel.com/new",
-      kaders: [{ label: "Import bij je repo", find: (page) => page.getByRole("button", { name: /^import$/i }).first() }],
+      kaders: [knop(2, "Import")],
     },
     {
       id: "vercel-storage-neon",
-      url: `https://vercel.com/${team}/${project}/stores`,
-      kaders: [{ label: "Create Database", find: (page) => page.getByRole("button", { name: /create database|create/i }).first() }],
+      url: `https://vercel.com/${team}/~/stores`,
+      kaders: [knop(1, "Create Database")],
+    },
+    {
+      id: "neon-configuratie",
+      wacht: "Vercel: Storage, Create Database, Neon, tot het venster Configuration and Plan. Kies Frankfurt, zet Auth uit, kies het gratis plan. Klik nog niet op Continue.",
+      bij: "vercel.com",
+      kaders: [veld(1, "Region"), veld(2, "Auth"), veld(3, "Realtime"), veld(4, "Installation Plan"), knop(5, "Continue")],
+    },
+    {
+      id: "neon-bevestigen",
+      wacht: "Klik Continue en vul bij Resource Name de naam in. Klik nog niet op Create.",
+      bij: "vercel.com",
+      kaders: [veld(1, "Resource Name"), knop(2, "Create")],
+    },
+    {
+      id: "neon-koppelen",
+      wacht: "Klik Create en Continue, tot Connect a Project. Kies het project, laat Development uit, zet bij Create database branch for deployment Preview aan. Klik nog niet op Connect.",
+      bij: "vercel.com",
+      kaders: [veld(1, "Project"), veld(2, "Environments"), veld(3, "Create database branch for deployment"), veld(4, "Custom Prefix"), veld(5, "Sensitive"), knop(6, "Connect")],
+    },
+    {
+      id: "neon-branches",
+      wacht: "Klik Connect. Open daarna de database in Storage, klik Open in Neon en ga naar Branches.",
+      bij: "neon.tech",
+      kaders: [knop(4, "New branch")],
+    },
+    {
+      id: "neon-nieuwe-branch",
+      wacht: "Klik New branch, vul seed in en zet automatisch verwijderen uit. Klik nog niet op Create.",
+      bij: "neon.tech",
+      kaders: [veld(1, "Name"), veld(2, "Automatically delete branch after"), veld(3, "Parent branch"), veld(4, "Current data"), knop(5, "Create")],
+    },
+    {
+      id: "neon-default",
+      wacht: "Klik Create, open de branch seed en klik op de drie puntjes, zodat Set as default zichtbaar is.",
+      bij: "neon.tech",
+      kaders: [veld(3, "Set as default")],
+    },
+    {
+      id: "neon-computes",
+      wacht: "Zet seed als default. Kies daarna bovenaan het menu de productiebranch, en open Postgres database, Computes.",
+      bij: "neon.tech",
+      kaders: [veld(4, "Endpoint ID")],
+    },
+    {
+      id: "neon-connect",
+      wacht: "Blijf op de productiebranch en klik Connect. Laat het wachtwoord verborgen: klik niet op Show password.",
+      bij: "neon.tech",
+      kaders: [veld(4, "Compute"), veld(5, "Connection pooling"), knop(6, "Copy snippet")],
     },
     {
       id: "vercel-variabelen",
       url: `https://vercel.com/${team}/${project}/settings/environment-variables`,
-      kaders: [
-        { label: "Key: de naam die Claude noemt", find: (page) => page.locator("input[name*=key i], input[placeholder*=KEY]").first() },
-        { label: "Value: alleen van jou", find: (page) => page.locator("textarea, input[name*=value i]").first() },
-      ],
+      kaders: [knop(3, "Add Environment Variable")],
+    },
+    {
+      id: "vercel-deployments",
+      url: `https://vercel.com/${team}/${project}/deployments`,
+      kaders: [veld(1, "Ready")],
     },
   ];
 }
@@ -133,12 +191,17 @@ async function maskPersonal(page) {
   await page
     .evaluate(() => {
       const email = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+      /* Een verbindingsstring gaat altijd weg, en van een endpoint-id blijft alleen de vorm over. */
+      const geheim = (text) => text.replace(/postgres(?:ql)?:\/\/\S+/g, "postgresql://********").replace(/npg_\w+/g, "********").replace(/\bep-[a-z0-9]+(?:-[a-z0-9]+)+/g, "ep-woord-woord-a1b2c3d4");
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
-        if (email.test(node.nodeValue ?? "")) node.nodeValue = (node.nodeValue ?? "").replace(email, "naam@voorbeeld.nl");
+        const before = node.nodeValue ?? "";
+        const after = geheim(before).replace(email, "naam@voorbeeld.nl");
+        if (after !== before) node.nodeValue = after;
       }
-      for (const input of document.querySelectorAll("input")) {
-        if (email.test(input.value)) input.value = "naam@voorbeeld.nl";
+      for (const input of document.querySelectorAll("input, textarea")) {
+        const after = geheim(input.value).replace(email, "naam@voorbeeld.nl");
+        if (after !== input.value) input.value = after;
       }
     })
     .catch(() => undefined);
@@ -178,9 +241,16 @@ async function toWebp(browserPage, png) {
   return Buffer.from(webp.slice(webp.indexOf(",") + 1), "base64");
 }
 
+/* Waar een element staat: eerst op de exacte naam, en anders waar die naam in voorkomt. */
+async function boxOf(page, kader) {
+  const exact = await kader.find(page).boundingBox({ timeout: 3000 }).catch(() => null);
+  if (exact !== null || kader.anders === undefined) return exact;
+  return kader.anders(page).boundingBox({ timeout: 1000 }).catch(() => null);
+}
+
 /* Een kader in procenten van het beeld, met een kleine marge rond het element. */
 async function frameOf(page, kader) {
-  const box = await kader.find(page).boundingBox({ timeout: 3000 }).catch(() => null);
+  const box = await boxOf(page, kader);
   if (box === null || box.width === 0) return null;
   const pad = 6;
   const x = Math.max(0, box.x - pad);
@@ -189,42 +259,55 @@ async function frameOf(page, kader) {
   const bottom = Math.min(HEIGHT, box.y + box.height + pad);
   if (y >= HEIGHT || bottom <= 0) return null;
   const pct = (value, total) => Math.round((value / total) * 1000) / 10;
-  return { x: pct(x, WIDTH), y: pct(y, HEIGHT), b: pct(right - x, WIDTH), h: pct(bottom - y, HEIGHT), label: kader.label };
+  return { x: pct(x, WIDTH), y: pct(y, HEIGHT), b: pct(right - x, WIDTH), h: pct(bottom - y, HEIGHT), label: kader.label, ...(kader.nr === undefined ? {} : { nr: kader.nr }) };
 }
 
-async function record(page, converter, screen, { mask }) {
+async function record(page, converter, screen, { mask, vraag }) {
   let url = screen.url;
-  let response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => null);
-  if ((response === null || !response.ok()) && screen.fallback !== undefined) {
-    url = screen.fallback;
-    response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => null);
+  if (screen.wacht !== undefined) {
+    /* Jij klikt erheen; het laatste tabblad op de juiste site is het scherm. Een open venster raakt dit niet aan. */
+    await vraag(`\n${screen.id}\n  ${screen.wacht}\n  Enter = opnemen\n`);
+    const host = (tab) => { try { return new URL(tab.url()).hostname; } catch { return ""; } };
+    const tab = page.context().pages().filter((item) => item !== converter && (host(item) === screen.bij || host(item).endsWith(`.${screen.bij}`))).at(-1);
+    if (tab === undefined) return { ok: false, reason: `geen tabblad open op ${screen.bij}` };
+    page = tab;
+    await page.setViewportSize({ width: WIDTH, height: HEIGHT });
+    url = page.url();
+  } else {
+    let response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => null);
+    if ((response === null || !response.ok()) && screen.fallback !== undefined) {
+      url = screen.fallback;
+      response = await page.goto(url, { waitUntil: "domcontentloaded", timeout: 30_000 }).catch(() => null);
+    }
+    if (response === null) return { ok: false, reason: "de pagina laadde niet" };
+    if (!response.ok()) return { ok: false, reason: `de pagina gaf status ${response.status()}` };
+    await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
+    await dismissBanners(page);
   }
-  if (response === null) return { ok: false, reason: "de pagina laadde niet" };
-  if (!response.ok()) return { ok: false, reason: `de pagina gaf status ${response.status()}` };
-  await page.waitForLoadState("networkidle", { timeout: 10_000 }).catch(() => undefined);
-  await dismissBanners(page);
   if (mask) await maskPersonal(page);
   if (screen.prepare !== undefined) await screen.prepare(page).catch(() => undefined);
   /* Het eerste kader op een derde van de hoogte zetten als het niet helemaal in beeld staat. */
   const first = screen.kaders[0];
   if (first !== undefined) {
-    const box = await first.find(page).boundingBox({ timeout: 3000 }).catch(() => null);
+    const box = await boxOf(page, first);
     if (box !== null && (box.y < 0 || box.y + box.height > HEIGHT - 40)) {
       await page.evaluate((top) => window.scrollBy(0, top - 260), box.y);
     }
   }
   await page.waitForTimeout(600);
   const kaders = [];
+  const missing = [];
   for (const kader of screen.kaders) {
     const frame = await frameOf(page, kader);
     if (frame !== null) kaders.push(frame);
+    else missing.push(kader.label);
   }
   const png = await page.screenshot({ type: "png", animations: "disabled" });
   const webp = await toWebp(converter, png);
   mkdirSync(IMG, { recursive: true });
   const file = `img/${screen.id}.webp`;
   writeFileSync(join(root, "wizard", file), webp);
-  return { ok: true, file, kaders, bytes: webp.length, missing: screen.kaders.length - kaders.length, url };
+  return { ok: true, file, kaders, bytes: webp.length, missing, url };
 }
 
 function readManifest() {
@@ -244,7 +327,7 @@ function embed() {
   return next !== html;
 }
 
-async function run(screens, context, { mask }) {
+async function run(screens, context, { mask, vraag }) {
   const manifest = readManifest();
   const page = context.pages()[0] ?? (await context.newPage());
   const converter = await context.newPage();
@@ -257,13 +340,13 @@ async function run(screens, context, { mask }) {
       continue;
     }
     try {
-      const result = await record(page, converter, screen, { mask });
+      const result = await record(page, converter, screen, { mask, vraag });
       if (!result.ok) {
         report.push(`${screen.id}: VOLGT, ${result.reason}`);
         continue;
       }
       Object.assign(entry, { bestand: result.file, standVan: today(), kaders: result.kaders });
-      report.push(`${screen.id}: opgenomen (${Math.round(result.bytes / 1024)} kB, ${result.kaders.length} kader(s)${result.missing ? `, ${result.missing} kader(s) niet gevonden` : ""})`);
+      report.push(`${screen.id}: opgenomen (${Math.round(result.bytes / 1024)} kB, ${result.kaders.length} kader(s)${result.missing.length > 0 ? `, niet gevonden: ${result.missing.join(", ")}` : ""})`);
     } catch (error) {
       report.push(`${screen.id}: VOLGT, ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
     }
@@ -307,6 +390,7 @@ async function main() {
       process.exit(2);
     }
     const fresh = !existsSync(dir);
+    const rl = createInterface({ input: process.stdin, output: process.stdout });
     const context = await chromium.launchPersistentContext(dir, { headless: false, viewport: { width: WIDTH, height: HEIGHT }, locale: "en-US", colorScheme: "light", deviceScaleFactor: 1 });
     try {
       if (fresh || args.includes("--inloggen")) {
@@ -314,14 +398,13 @@ async function main() {
         await page.goto("https://github.com/login");
         const tab = await context.newPage();
         await tab.goto("https://vercel.com/login");
-        const rl = createInterface({ input: process.stdin, output: process.stdout });
         await rl.question("Log in het browservenster in bij GitHub en Vercel met een testaccount. Druk daarna hier op Enter.\n");
-        rl.close();
         await tab.close();
       }
-      const report = await run(privateScreens(team, project, repo), context, { mask: true });
+      const report = await run(privateScreens(team, project, repo), context, { mask: true, vraag: (text) => rl.question(text) });
       console.log(report.join("\n"));
     } finally {
+      rl.close();
       await context.close();
     }
     embed();

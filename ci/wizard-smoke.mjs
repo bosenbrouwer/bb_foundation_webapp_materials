@@ -12,7 +12,10 @@
  *   Deel B  de acht stappen, met de antwoorden uit deel A al ingevuld. Het eindscherm heeft één
  *           knop die de startprompt kopieert (en een terugval als het klembord niet mag), en de
  *           losse bestanden onder "Reserve".
- *   Deel C  de acht stappen van de dag, met de startprompt in stap 3.
+ *   Deel C  de acht stappen van de dag, met de startprompt in stap 3. De schermen van Vercel en Neon
+ *           staan er veld voor veld: een vast werkwoord per regel, de nummers in het beeld, en een
+ *           controle. De opdracht voor de geheimen draait echt, en elke regel in Vercel heeft het
+ *           juiste type en de juiste omgevingen.
  *
  * De uitvoer moet kloppen: project.config.json haalt de validator van het template, het projectplan
  * heeft de twaalf kopjes, de checklist draagt de slug, de startprompt bevat alle drie de bestanden
@@ -42,6 +45,7 @@
  * chrome-headless-shell die er al staat; de test gebruikt dan die.
  */
 
+import { execFileSync } from "node:child_process";
 import { pbkdf2Sync, randomBytes } from "node:crypto";
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -385,7 +389,7 @@ try {
 
   // Telefoonbreedte: niets schuift opzij.
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const hash of ["#voorbereiden", "#voorbereiden-2", "#voorbereiden-3", "#ontwerpen", "#live-1", "#live-3", "#live-5", "#live-7", "#live-8"]) {
+  for (const hash of ["#voorbereiden", "#voorbereiden-2", "#voorbereiden-3", "#ontwerpen", "#live-1", "#live-3", "#live-4", "#live-5", "#live-6", "#live-7", "#live-8"]) {
     await page.goto(`${index}${hash}`);
     await heading.waitFor({ state: "visible" });
     const width = await page.evaluate(() => document.documentElement.scrollWidth);
@@ -474,16 +478,86 @@ try {
   await headingIs("Stap 5 van 8", "dag 1: de stap met de variabelen opent via het adres");
   check((await page.locator(".dag2 a[href='workshop-2.html#devprod']").count()) === 1, "dag 1: de stap met de variabelen wijst naar dag 2, dev en prod");
   const variables = (await page.locator("main").textContent()) ?? "";
-  check(variables.includes("PRODUCTION_DB_ENDPOINT: voor alle drie de omgevingen") && variables.includes("DATABASE_URL_APP en DATABASE_URL_OWNER staan ook in de lijst van Claude"), "dag 1: het endpoint van productie staat in alle drie de omgevingen, en de twee variabelen voor later zet je nog niet");
+  check(variables.includes("DATABASE_URL_APP en DATABASE_URL_OWNER staan ook in de lijst van Claude"), "dag 1: de twee variabelen voor later zet je nog niet");
+
+  /*
+   * De schermen van Vercel en Neon, veld voor veld. Elke regel begint met een vast werkwoord, elk
+   * scherm eindigt met "Het klopt als", en de nummers in het beeld bestaan in de regels erboven.
+   */
+  const VERBS = ["Klik", "Kopieer", "Vul in", "Kies", "Zet aan", "Zet uit", "Laat staan", "Wacht"];
+  for (const [hash, least] of [["#live-4", 8], ["#live-5", 8], ["#live-6", 2], ["#live-7", 1]]) {
+    await page.goto(`${index}${hash}`);
+    await heading.waitFor({ state: "visible" });
+    const screens = await page.locator("main .scherm").evaluateAll((items) => items.map((item) => ({
+      where: item.getAttribute("aria-label"),
+      verbs: [...item.querySelectorAll(".werkwoord")].map((verb) => verb.textContent),
+      rows: item.querySelectorAll(".handelingen > li").length,
+      numbers: [...item.querySelectorAll(".venster .nr, .kader.met-nr .kader-label")].map((number) => Number(number.textContent)),
+      correct: (item.querySelector(".klopt")?.textContent ?? "").startsWith("Het klopt als "),
+    })));
+    const wrong = screens.filter((screen) => !screen.correct || screen.rows === 0 || screen.verbs.length !== screen.rows || screen.verbs.some((verb) => !VERBS.includes(verb)) || screen.numbers.some((number) => !(number >= 1 && number <= screen.rows)));
+    check(screens.length >= least && wrong.length === 0, `dag 1: bij ${hash} heeft elk scherm per regel een vast werkwoord, kloppende nummers en een controle (${screens.length}${wrong.length ? `; fout: ${wrong.map((screen) => screen.where).join("; ")}` : ""})`);
+  }
+  const wizardHtml = readFileSync(join(root, "wizard", "index.html"), "utf8");
+  const unused = manifest.schermen.filter((screen) => !new RegExp(`(?:shot\\(|beeld: )"${screen.id}"`).test(wizardHtml)).map((screen) => screen.id);
+  check(unused.length === 0, `elk scherm uit schermen.json staat in een stap (${unused.join(", ") || "allemaal"})`);
+
   await page.goto(`${index}#live-4`);
   await headingIs("Stap 4 van 8", "dag 1: Vercel en Neon opent via het adres");
   const neonStep = (await page.locator("main").textContent()) ?? "";
-  check(neonStep.includes("naam seed, parent de productiebranch") && neonStep.includes("Set as default") && neonStep.includes("niet de optie voor alleen het schema"), "dag 1: seed is een gewone branch van de nog lege productiebranch, en de default branch");
+  /* De regel met deze tekst begint met dit werkwoord. */
+  const rowIs = async (verb, text) => (await page.locator("main .handelingen > li").filter({ hasText: text }).first().locator(".werkwoord").textContent()) === verb;
+  check((await rowIs("Zet uit", "Automatically delete branch after")) && neonStep.includes("dan is seed morgen weg") && neonStep.includes("Set as default") && neonStep.includes("Kies niet Schema only"), "dag 1: bij seed gaat automatisch verwijderen uit, en seed wordt een gewone branch en de default branch");
+  check((await rowIs("Laat staan", "Production en Preview aan, Development uit")) && (await rowIs("Zet aan", "onder Create database branch for deployment")) && (await rowIs("Zet uit", "Je tool heeft een eigen login")) && (await rowIs("Kies", "Frankfurt (eu-central-1)")), "dag 1: de database krijgt Frankfurt, geen Auth, geen Development, en een eigen branch per preview");
+  check((await page.locator("main .shot-todo").count()) === 0 && (await page.locator("main .tekening, main figure.shot").count()) >= 4, "dag 1: stap 4 toont bij elk venster een beeld, en geen tweede lijst met klikken");
+  check((await page.locator("main .scherm").filter({ hasText: "Resource Name" }).first().locator(".handelingen code").first().textContent()) === CASE.slug && (await page.locator("main .venster").filter({ hasText: "Connect a Project" }).textContent()).includes(CASE.slug), "dag 1: de schermen noemen de naam van je eigen project");
+  await page.locator("#deel-4-database").check();
+  await page.reload();
+  await heading.waitFor({ state: "visible" });
+  check((await page.locator("#deel-4-database").isChecked()) && !(await page.locator("#deel-4-seed").isChecked()), "dag 1: een vinkje per deel blijft staan na herladen");
+
+  /* Stap 5: per regel in Vercel een ingevuld formulier, en één opdracht voor alle geheimen. */
+  const rowsOf = (target) => target.locator("main details.regel").evaluateAll((items) => items.map((item) => `${item.querySelector("summary code").textContent}|${[...item.querySelectorAll(".venster .optie.aan")].map((option) => option.textContent).join("+")}`));
+  await page.goto(`${index}#live-5`);
+  await headingIs("Stap 5 van 8", "dag 1: de variabelen openen na stap 4");
+  const passwordRows = ["AUTH_SECRET|Secret+Production", "AUTH_SECRET|Secret+Preview", "AUTH_SECRET|Config+Development", "CRON_SECRET|Secret+Production", "MFA_SECRET_KEY|Secret+Production+Preview", "PRODUCTION_DB_ENDPOINT|Config+Production+Preview+Development"];
+  const shownRows = await rowsOf(page);
+  check(JSON.stringify(shownRows) === JSON.stringify(passwordRows) && variables.includes("Maak zes regels in Vercel"), `dag 1: met de wachtwoordlogin maak je zes regels, elk met het juiste type en de juiste omgevingen (${shownRows.length})`);
+  const makeSecrets = (await page.locator("main figure.opdracht[data-plek='terminal'] pre code").first().textContent()) ?? "";
+  const secretLines = execFileSync(process.execPath, ["-e", /^node -e "([^"]+)"$/.exec(makeSecrets)?.[1] ?? ""], { encoding: "utf8" }).split("\n").filter(Boolean);
+  const secretNames = secretLines.filter((_, i) => i % 2 === 0);
+  const secretValues = secretLines.filter((_, i) => i % 2 === 1);
+  check(secretNames.join() === "AUTH_SECRET voor Production,AUTH_SECRET voor Preview,AUTH_SECRET voor Development,CRON_SECRET,MFA_SECRET_KEY" && new Set(secretValues).size === 5 && secretValues.every((value) => value.length >= 44) && /^[0-9a-f]{48}$/.test(secretValues[3]), "dag 1: één opdracht maakt vijf verschillende geheimen, met de naam boven elke waarde");
+  const firstRow = page.locator("main details.regel").nth(0);
+  const secondRow = page.locator("main details.regel").nth(1);
+  await firstRow.getByRole("button", { name: "Kopieer" }).click();
+  await firstRow.getByRole("button", { name: "Gekopieerd" }).waitFor({ state: "visible" });
+  check((await page.evaluate(() => navigator.clipboard.readText())) === "AUTH_SECRET", "dag 1: Kopieer bij Key zet alleen de naam op het klembord");
+  await firstRow.getByLabel("Deze regel staat in Vercel").check();
+  check(!(await firstRow.evaluate((row) => row.open)) && (await secondRow.evaluate((row) => row.open)), "dag 1: vink je een regel af, dan klapt hij dicht en gaat de volgende open");
+  await page.reload();
+  await heading.waitFor({ state: "visible" });
+  check((await page.locator("main details.regel.aan").count()) === 1 && (await page.locator("main details.regel").nth(1).evaluate((row) => row.open)), "dag 1: na herladen ga je verder bij de eerste regel die nog niet in Vercel staat");
+  const entraContext = await browser.newContext({ locale: "nl-NL", viewport: { width: 1280, height: 900 } });
+  const entraPage = await entraContext.newPage();
+  entraPage.on("pageerror", (error) => browserErrors.push(error.message));
+  await entraPage.goto(index);
+  await entraPage.evaluate((saved) => {
+    const state = JSON.parse(saved);
+    state.project.m365 = "yes";
+    window.localStorage.setItem("foundation-wizard:v1", JSON.stringify(state));
+  }, await page.evaluate(() => window.localStorage.getItem("foundation-wizard:v1")));
+  await entraPage.goto(`${index}#live-5`);
+  await entraPage.reload();
+  await entraPage.locator("main details.regel").first().waitFor({ state: "attached" });
+  const entraRows = await rowsOf(entraPage);
+  check(entraRows.length === 8 && !entraRows.some((row) => row.startsWith("MFA_SECRET_KEY")) && entraRows.includes("AUTH_MICROSOFT_ENTRA_ID_SECRET|Secret+Production+Preview+Development") && !((await entraPage.locator("main figure.opdracht[data-plek='terminal'] pre code").first().textContent()) ?? "").includes("MFA_SECRET_KEY"), `dag 1: met Microsoft zijn het acht regels, zonder MFA_SECRET_KEY (${entraRows.length})`);
+  await entraContext.close();
   await page.goto(`${index}#live-8`);
   await headingIs("Stap 8 van 8", "dag 1: werken via release/next opent via het adres");
   const release = (await page.locator("main").textContent()) ?? "";
   check(release.includes("zonder je echte gegevens") && !release.includes("kopie van de database") && release.includes("Wat er uitrolt, en wat de CI nakijkt") && release.includes("GPL of AGPL"), "dag 1: de preview heeft geen echte gegevens, en de stap zegt wat er uitrolt en wat de CI nakijkt");
-  check(release.includes("je vult hem bij het lokaal werken, net als je dev-branch") && release.includes("pnpm invite -- <adres>") && release.includes("Met Microsoft werkt inloggen zoals altijd"), "dag 1: seed vul je bij het lokaal werken, en de stap zegt hoe je op een preview inlogt");
+  check(release.includes("je vult hem bij het lokaal werken, net als je dev-branch") && release.includes("pnpm invite -- <adres>") && release.includes("Met Microsoft werkt inloggen zoals altijd") && release.includes("Twee ervan deed je al in stap 4"), "dag 1: twee van de drie instellingen zijn al gedaan, seed vul je bij het lokaal werken, en de stap zegt hoe je op een preview inlogt");
   await page.goto(`${index}#live-1`);
   await headingIs("Stap 1 van 8", "dag 1: Use this template opent via het adres");
   check((await page.locator(`main a[href="https://github.com/${new URL(pin.repo).pathname.replace(/^\/|\.git$/g, "")}"]`).count()) === 1 && ((await page.locator("main").textContent()) ?? "").includes("afgeschermde repo"), "dag 1: de link naar het template is het adres uit template.json, en de stap zegt dat de repo is afgeschermd");
